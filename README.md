@@ -1,11 +1,15 @@
 # Inspire · Tự học tiếng Pháp A1 và A2
 
-Trang web tĩnh tiếng Việt gồm 16 chương, 63 bài học, 326 mục từ vựng và 309 trang tài liệu. Mở [web học tập](https://hihiu25jusssss.github.io/inspire-francais/) hoặc chạy máy chủ cục bộ từ thư mục dự án bằng `python3 -m http.server 8000` rồi vào http://localhost:8000.
+Trang web tĩnh tiếng Việt gồm 16 chương, 63 bài học, 326 mục từ vựng và 557 trang tài liệu (309 trang Livre và 248 trang Cahier). Mở [web học tập](https://hihiu25jusssss.github.io/inspire-francais/) hoặc chạy máy chủ cục bộ từ thư mục dự án bằng `python3 -m http.server 8000` rồi vào http://localhost:8000.
 
 ## Sử dụng
 
 - Tìm bài bằng tên tiếng Pháp hoặc tiếng Việt, có thể gõ không dấu. Phím / đưa con trỏ vào ô tìm kiếm.
-- Mở bài để xem mẫu câu, thẻ từ, bài tập và ghi chú. Chọn **Nghe** để thêm audio cá nhân. Mỗi bài giữ một tệp âm thanh trong IndexedDB của trình duyệt.
+- Mở [Bài tập](https://hihiu25jusssss.github.io/inspire-francais/#practice) để chọn trình độ, chương và bài. Chọn **Làm tiếp** để quay lại câu gần nhất. Mỗi bài học có hai phần giải thích tiếng Việt, ví dụ, điền từ, luyện nghe và luyện nói hoặc viết.
+- Trong **Bài tập**, chọn nguồn rồi chọn số bài. Dùng **Gõ chữ** hoặc **Đánh dấu** rồi chạm vào ảnh để trả lời. Chọn **Xem** rồi chạm vào chữ đã ghi để sửa. Với bài viết dài, dùng ô trả lời riêng cho mỗi bài. Chấm xanh biểu thị đã ghi câu trả lời, chưa đánh giá đúng sai.
+- **Cahier** dùng trang gốc của sách bài tập. **Livre** dùng các hoạt động trong giáo trình. Những bài Techniques dùng phần **Bilan** chung của chương vì Cahier không có mục riêng. Các phần ôn tập dùng chung câu trả lời trong cùng chương.
+- Mục **Nghe** có đề kể cả khi chưa có tệp. Tự chọn audio trên thiết bị. Trình duyệt lưu một tệp mỗi bài Livre và một tệp mỗi piste Cahier trong IndexedDB.
+- Bài điền từ, trắc nghiệm và một số bài đầu A1 có chấm tự động. Với các bài còn lại, tự đối chiếu theo sách và lời thoại nếu có. Thư viện có đủ các trang đã nhận. Bản Cahier A2 dừng ở trang 120, thiếu phần DELF từ trang 121. Một số trang trong bản quét có sẵn nét viết.
 - Web ghi nhớ bài học, thẻ từ, câu đã trả lời và trang đang đọc. Chọn **Đánh dấu hoàn thành** khi đã học xong bài.
 - Vào **Cài đặt** để phóng to chữ, giảm chuyển động hoặc xuất bản sao JSON. Web cũng tôn trọng cài đặt giảm chuyển động của hệ điều hành.
 
