@@ -9,12 +9,12 @@ const key='inspire-study-v1', recoveryKey=key+'-recovery'
 const lessonsByID=new Map(all.map(l=>[l.id,l]))
 const wordIDs=new Set(all.flatMap(l=>l.words.map((_,i)=>l.id+'-'+i)))
 const isMap=x=>x&&typeof x==='object'&&!Array.isArray(x)
-const validTab=t=>['study','quiz','note','listen','cards'].includes(t)
+const validTab=t=>['study','work','quiz','note','listen','cards'].includes(t)
 const intIn=(x,max)=>Number.isInteger(x)&&x>=0&&x<max
 function parseState(raw){
  const x=JSON.parse(raw)
  if(!isMap(x)||!['notes','saved','known','done','scores'].every(k=>isMap(x[k])))throw Error('Không phải bản sao Inspire')
- const s={done:{},notes:{},saved:{},known:{},scores:{},decks:{},attempts:{},pages:{},version:2}
+ const s={done:{},notes:{},saved:{},known:{},scores:{},decks:{},attempts:{},pages:{},responses:{},version:3}
  for(const k of ['notes','saved','known','done','scores','decks','attempts','pages']){
   if(x[k]===undefined)continue
   if(!isMap(x[k]))throw Error(k)
@@ -32,6 +32,13 @@ function parseState(raw){
     continue
    }
    s[k][id]=v
+  }
+ }
+ if(x.responses!==undefined){
+  if(!isMap(x.responses))throw Error('Bài tập không hợp lệ')
+  for(const [id,answer] of Object.entries(x.responses)){
+   if(!lessonsByID.has(id.split(':')[0])||!/^A[12]-[0-9]+:[a-z0-9-]+$/.test(id)||typeof answer!=='string')throw Error('Bài làm không hợp lệ')
+   s.responses[id]=answer
   }
  }
  if(lessonsByID.has(x.last))s.last=x.last
@@ -62,7 +69,7 @@ function timeSaved(){
 }
 function updateStatus(){
  document.querySelectorAll('.save-status').forEach(el=>el.textContent=timeSaved())
- document.body.classList.toggle('save-error',saveError)
+ document.body.classList.toggle('save-error',saveError);refreshTask()
 }
 function editNote(id,value){
  st.notes[id]=value;dirty=true;updateStatus()
@@ -197,7 +204,7 @@ function home(){
  main.innerHTML=hero()+searchbox('Tìm bài học, chủ đề hoặc từ vựng trong cả hai sách…','look')+'<div id="result"></div>';look('')
 }
 function look(q){
- let term=norm(q),found=all.filter(l=>norm([label(l),titles[l.b][l.unit],unitvi[l.b][l.unit],l.name,l.vi,l.words.flat().join(' '),l.tip,l.tr].join(' ')).includes(term))
+ let term=norm(q),found=all.filter(l=>norm([label(l),titles[l.b][l.unit],unitvi[l.b][l.unit],l.name,l.vi,l.words.flat().join(' '),...lessonData(l).topics.map(t=>t.why),l.tip,l.tr].join(' ')).includes(term))
  $('#result').innerHTML=term?`<h2>${found.length} bài học phù hợp</h2>`+list(found,true):catalog(0)+catalog(1)
  icons()
 }
@@ -207,17 +214,18 @@ function list(ls,detail=false){
 const back=(url='home',text='Tổng quan')=>link(url,icon('arrow-left',17)+text,'back')
 function unit(b,u){
  let ls=group(b,u),l=ls.find(l=>!st.done[l.id])||ls[0],p=starts[b][u]
- main.innerHTML=back()+`<div class="unithead card"><img src="${img(b,u)}" alt=""><div><div class="eyebrow">INSPIRE ${b+1} · A${b+1} · UNITÉ ${u+1}</div><h1>${titles[b][u]}</h1><p>${unitvi[b][u]} · ${count(ls)}/${ls.length} bài</p>${link(lessonURL(l),count(ls)==ls.length?'Ôn lại':'Vào học '+icon('arrow-right'),'primary')}</div></div><h2>Các bài học</h2>`+list(ls)+`<h2>Thực hành theo sách</h2><div class="flex wrapline">${pageLink(b,p,'Trang mở đầu')}${!b&&!u?'':pageLink(b,p+9,'S’entraîner')}${pageLink(b,p+(!b&&!u?7:11),'Faites le point')}${pageLink(b,b?158:138,'Tra đáp án')}</div>`
+ main.innerHTML=back()+`<div class="unithead card"><img src="${img(b,u)}" alt=""><div><div class="eyebrow">INSPIRE ${b+1} · A${b+1} · UNITÉ ${u+1}</div><h1>${titles[b][u]}</h1><p>${unitvi[b][u]} · ${count(ls)}/${ls.length} bài</p>${link(lessonURL(l),count(ls)==ls.length?'Ôn lại':'Vào học '+icon('arrow-right'),'primary')}</div></div><h2>Các bài học</h2>`+list(ls)+`<h2>Thực hành theo sách</h2><div class="flex wrapline">${pageLink(b,p,'Trang mở đầu')}${!b&&!u?'':pageLink(b,p+9,'S’entraîner')}${pageLink(b,p+(!b&&!u?7:11),'Faites le point')}${(b||u?pageLink(b,b?158+Math.floor(u/2):137+u,'Tra đáp án'):'')}</div>`
 }
 const pageLink=(b,p,t)=>link('read/'+b+'/'+p,icon('book-open',16)+t,'soft')
 let cur,section,idx=0,flip=false,deck=[],quiz=[],step,miss,locked,session=''
-const tabs=[['study','book-open','Bài học'],['cards','layers','Thẻ từ'],['quiz','list-checks','Luyện tập'],['listen','headphones','Nghe'],['note','pencil-line','Ghi chú']]
+const tabs=[['study','book-open','Bài học'],['work','book-check','Bài tập'],['listen','headphones','Nghe'],['cards','layers','Thẻ từ'],['quiz','list-checks','Trắc nghiệm'],['note','pencil-line','Ghi chú']]
 function learn(l,tab){
  cur=l;section=validTab(tab)?tab:'study'
  if(st.last!==l.id||st.tab!==section){st.last=l.id;st.tab=section;save()}
  const url=lessonURL(l)
  main.innerHTML=back('unit/'+l.b+'/'+l.unit,'Unité '+(l.unit+1)+' · '+titles[l.b][l.unit])+`<div class="spread wrapline"><div><small>${label(l)}</small><h1>${l.name}</h1><p>${l.vi}</p></div>${pageLink(l.b,l.page,'Mở sách')}</div><div class="tabs">${tabs.map(([id,ic,name])=>link(url+'/'+id,icon(ic,17)+name,tab==id?'active':'')).join('')}</div><div id="pane"></div><div class="spread foot wrapline">${btn('complete()',icon(st.done[l.id]?'circle-check':'circle')+(st.done[l.id]?'Đã hoàn thành':'Đánh dấu hoàn thành'),'soft')} ${all[all.indexOf(l)+1]?link(lessonURL(all[all.indexOf(l)+1]),'Bài kế tiếp '+icon('arrow-right',17),'back'):link('home','Về tổng quan','back')}</div>`
- if(tab==='cards')startDeck(words([l]))
+ if(tab==='work')workbook(l)
+ else if(tab==='cards')startDeck(words([l]))
  else if(tab==='quiz')startQuiz(l,null,true)
  else if(tab==='listen')listen(l)
  else if(tab==='note')$('#pane').innerHTML=note(l)
@@ -229,10 +237,6 @@ function complete(){
 }
 function page(b,p){return 'pages/A'+(b+1)+'/'+p+'.webp'}
 function scans(l){return `<div class="scans">${[l.page,l.page+1].map(p=>link('read/'+l.b+'/'+p,`<img alt="Mở trang PDF ${p}" src="${page(l.b,p)}"><small>PDF ${p} ${icon('zoom-in',16)}</small>`)).join('')}</div>`}
-function study(l){
- let example=l.prompt.replace('___','<strong>'+l.opts[0]+'</strong>').replace('’ ','’')
- $('#pane').innerHTML=`<div class="cols"><section class="card pad"><div class="tag">Mẫu câu</div><h2 class="fr">${example}</h2><p>${l.tr}</p><div class="tip">${icon('lightbulb')}<span>${l.tip}</span></div><h3>Tự thực hành</h3><p>${challenges[all.indexOf(l)]}</p>${link(lessonURL(l)+'/note','Viết câu của bạn '+icon('pencil',15),'back')}</section><section class="card pad"><div class="spread"><h3>Trang sách gốc</h3>${pageLink(l.b,l.page,'Đọc')}</div>${scans(l)}<p>Chạm vào trang để phóng to và làm bài trong sách.</p></section></div><div class="spread wrapline"><h2>Từ vựng · ${l.words.length}</h2>${link(lessonURL(l)+'/cards','Học thẻ từ '+icon('arrow-right',17),'back')}</div>${wordlist(words([l]))}<div class="center">${link(lessonURL(l)+'/quiz','Luyện tập '+icon('arrow-right',17),'primary')}</div>`
-}
 function note(l){return `<div class="card pad"><h3>${l.vi}</h3><p>Ghi câu tự đặt, đáp án trong sách hoặc nội dung nghe được. Tự lưu trên máy này.</p><textarea aria-label="Ghi chú" placeholder="Viết ở đây…" oninput="editNote('${l.id}',this.value)">${esc(st.notes[l.id])}</textarea><small role="status" class="save-status">${timeSaved()}</small></div>`}
 function notes(){
  let ls=all.filter(l=>st.notes[l.id]?.trim())
@@ -335,7 +339,7 @@ async function tracks(action,k,file){
  })
 }
 async function listen(l){
- $('#pane').innerHTML=`<div class="cols"><section class="card pad"><h3>Bài nghe · Leçon ${l.n}</h3><p>${l.id==='A1-1'?'Tìm các piste 002–009 trong Inspire 1. ':'Xem số piste cạnh biểu tượng tai nghe trong sách. '}Chọn tệp âm thanh trên máy. Bạn có thể bỏ qua phần này.</p><label class="primary">${icon('upload')} Chọn audio<input hidden type="file" accept="audio/*" onchange="audioFile(this.files[0])"></label><div id="audio"></div><p>Nghe lần đầu để đoán ý chính. Lần hai, chép lại từ khóa và kiểm tra với sách.</p>${link(lessonURL(l)+'/note','Ghi lại từ nghe được →','back')}${l.b?pageLink(1,146,'Lời thoại A2'):''}</section><div class="card pad">${scans(l)}</div></div>`
+ $('#pane').innerHTML=hearing(l)
  try{let f=await tracks('get',l.id);if(f&&cur===l&&$('#audio'))player(f)}catch{}
 }
 function player(f){
