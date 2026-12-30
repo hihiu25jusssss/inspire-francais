@@ -231,3 +231,69 @@ html.reduce *,html.reduce *::before,html.reduce *::after{animation:none!importan
  .choose-unit a{flex:1}
 }
 @media(max-width:440px){nav a{font-size:.68rem;white-space:nowrap;padding-inline:0}}
+
+/* Dictionnaire */
+.quick-lookup{display:inline}
+.quick-lookup:hover,.quick-lookup:focus-visible{color:var(--blue);text-decoration:underline}
+.lex-search{background:linear-gradient(110deg,#e8f1ff,#f4f8ff);border-color:#dce7fa}
+.lex-search .spread{margin:0}
+.lex-search .soft{background:white}
+.lex-search .search{margin:17px 0 14px;padding-right:8px;min-height:61px}
+.lex-search .search:focus-within{box-shadow:0 0 0 3px #2862df26;border-color:#76a2fc}
+.lex-search .search input{font-size:1.04rem}
+.lex-search .search button{flex-shrink:0}
+.lex-search .direction{gap:6px}
+.lex-search .direction a{padding:9px 16px}
+.lex-tips small{color:#536480;margin-right:5px}
+.dict-chip{font-size:.82rem;background:#fff;padding:6px 12px;border-radius:24px;color:#355987;border:1px solid #dce6f5}
+.dict-chip:hover{color:var(--blue);border-color:#739cee}
+.lex-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,30%);gap:22px;margin-top:24px;align-items:start;overflow-wrap:anywhere}
+.lex-layout aside{position:sticky;top:14px}
+#lookup-status{margin-bottom:12px}
+#lookup-suggest:not(:empty){margin-bottom:15px}
+#lookup-results article{margin-bottom:14px}
+#lookup-results .definition h2{font:700 1.8rem/1.3 var(--serif);margin:0 auto 0 0}
+.definition .round{color:var(--blue);background:#eef4ff}
+.definition .lex-meta{font-size:.91rem;margin-top:5px;color:#647591}
+.definition .translation{margin-top:14px;gap:9px 18px}
+.translation a{font-size:1.13rem;font-weight:700;color:#2155bd;gap:4px}
+.translation a:hover{text-decoration:underline}
+.examples{margin-top:16px;background:#f3f7ff;border-left:3px solid #90b3fc;padding:14px 17px;border-radius:0 12px 12px 0}
+.examples span{display:block;color:#5a6782;margin-top:3px}
+.examples div+div{margin-top:12px}
+.definition details{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.definition summary{cursor:pointer;font-weight:700;color:#435a82}
+.definition .meaning{margin:12px 0}
+.definition ol{margin:5px 0;padding-left:24px}
+.definition li{margin:4px 0;padding-left:5px}
+.definition li::marker{color:#5d7fc5}
+.definition .back{margin:14px 0 0}
+.lex-source,.lex-credit{font-size:.78rem;color:#60708a}
+.lex-credit{line-height:1.8;padding:6px}
+.lex-credit a{display:inline;text-decoration:underline}
+#shelf h3{display:flex;align-items:center;gap:8px;font-size:1rem}
+#shelf p{font-size:.86rem;margin-bottom:0}
+.saved-list{max-height:44vh;overflow:auto}
+.saved-list a{padding:10px 2px;justify-content:space-between;border-top:1px solid var(--line)}
+.saved-list a:hover{color:var(--blue)}
+@media(min-width:781px) and (max-width:1130px){nav{gap:1px}nav a{padding:10px 7px;gap:5px;font-size:.8rem}}
+@media(min-width:781px) and (max-width:900px){nav a svg{display:none}}
+@media(max-width:780px){
+ .lex-layout{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:18px}
+ .lex-layout aside{position:static}
+ nav a{font-size:.76rem;gap:5px;padding:8px 4px}
+}
+@media(max-width:630px){
+ .lex-search .direction{width:100%}.lex-search .direction a{flex:1;padding:9px 5px}
+ .lex-search .search{min-height:53px;margin:9px 0 12px}
+ .lex-search .search input{font-size:1rem}
+ .lex-search .search button{padding:8px 10px}
+ .lex-tips{gap:5px}.lex-tips small{width:100%;margin-bottom:2px}
+ .dict-chip{font-size:.76rem;padding:5px 9px}
+ nav a{font-size:clamp(.57rem,2.75vw,.735rem);padding:8px 0}
+ #lookup-results .definition h2{font-size:1.5rem}
+}
+.lex-layout section>.spread{margin:0 0 12px}
+.lex-layout #lookup-status{margin:0}
+.jump-saved{display:none}
+@media(max-width:780px){.jump-saved{display:flex;padding:7px 10px}}

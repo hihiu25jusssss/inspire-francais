@@ -14,7 +14,7 @@ const intIn=(x,max)=>Number.isInteger(x)&&x>=0&&x<max
 function parseState(raw){
  const x=JSON.parse(raw)
  if(!isMap(x)||!['notes','saved','known','done','scores'].every(k=>isMap(x[k])))throw Error('Không phải bản sao Inspire')
- const s={done:{},notes:{},saved:{},known:{},scores:{},decks:{},attempts:{},pages:{},responses:{},version:3}
+ const s={done:{},notes:{},saved:{},known:{},scores:{},decks:{},attempts:{},pages:{},responses:{},dictionary:{},version:4}
  for(const k of ['notes','saved','known','done','scores','decks','attempts','pages']){
   if(x[k]===undefined)continue
   if(!isMap(x[k]))throw Error(k)
@@ -41,6 +41,12 @@ function parseState(raw){
    s.responses[id]=answer
   }
  }
+ if(isMap(x.dictionary)){
+  for(const [k,t] of Object.entries(x.dictionary)){
+   if(/^(fr|vi):.{1,100}$/u.test(k)&&intIn(t,8640000000000000))s.dictionary[k]=t
+  }
+ }
+ if(['fr','vi'].includes(x.dictLang))s.dictLang=x.dictLang
  if(lessonsByID.has(x.last))s.last=x.last
  if(typeof x.lastWork==='string'&&/^learn\/A[12]-\d+\/work\/\d+\/\d+$/.test(x.lastWork))s.lastWork=x.lastWork
  if(validTab(x.tab))s.tab=x.tab
@@ -114,6 +120,7 @@ window.addEventListener('storage',e=>{
   st=parseState(e.newValue)
   baseline=structuredClone(st)
   resize();updateStatus()
+  if($('#shelf'))dictShelf()
   if(!dialog.open&&!section&&!$('.paper')&&!$('#query')?.value&&!$('.face'))render()
  }catch{}
 })
@@ -182,7 +189,7 @@ const img=(b,u)=>'img/u'+(Number(b)+1)+u+'.jpg'
 const label=l=>`A${l.b+1} · Unité ${l.unit+1} · Leçon ${l.n}`
 const lessonURL=l=>'learn/'+l.id
 const prog=ls=>`<div class="bar"><div style="width:${100*count(ls)/ls.length}%"></div></div>`
-const nav=[['home','layout-grid','Tổng quan'],['practice','book-check','Bài tập'],['words','layers','Từ vựng'],['notes','notebook-pen','Sổ tay'],['books','library-big','Thư viện']]
+const nav=[['home','layout-grid','Tổng quan'],['practice','book-check','Bài tập'],['words','layers','Từ vựng'],['dictionary','book-a','Từ điển'],['notes','notebook-pen','Sổ tay'],['books','library-big','Thư viện']]
 function header(part){
  $('header').innerHTML=`<div class="wrap head">${link('home','<span class="flag"><i></i></span>Inspire<span class="dot">.</span>','brand')}<nav>${nav.map(([id,ic,text])=>link(id,icon(ic,18)+text,part===id?'active':'')).join('')}</nav>${btn('settings()',icon('settings',20),'round','Cài đặt')}</div>`
 }
@@ -252,11 +259,11 @@ function toggleStar(id,el){
  else if($('#filter')?.value==='saved')filterWords()
 }
 function wordlist(ws){
- return ws.length?'<div class="wordlist card">'+ws.map(w=>`<div class="row"><b>${w.fr}</b><span>${w.vi}</span>${section==='study'?'':link(lessonURL(w.l),'A'+(w.l.b+1)+' · L'+w.l.n,'muted')}${star(w.id)}</div>`).join('')+'</div>':empty('Chưa có từ nào. Dùng biểu tượng đánh dấu bên cạnh từ để lưu.')
+ return ws.length?'<div class="wordlist card">'+ws.map(w=>`<div class="row"><b>${link(dictPath('fr',w.fr),esc(w.fr),'quick-lookup')}</b><span>${link(dictPath('vi',w.vi),esc(w.vi),'quick-lookup')}</span>${section==='study'?'':link(lessonURL(w.l),'A'+(w.l.b+1)+' · L'+w.l.n,'muted')}${star(w.id)}</div>`).join('')+'</div>':empty('Chưa có từ nào. Dùng biểu tượng đánh dấu bên cạnh từ để lưu.')
 }
 let selectedWords=[]
 function vocabulary(){
- main.innerHTML=`<h1>Từ vựng</h1><p>Ôn theo bài học, tìm nghĩa hoặc tạo bộ thẻ từ đã lưu.</p><div class="filters flex wrapline"><select aria-label="Lọc từ" id="filter" onchange="filterWords()"><option value="all">Tất cả từ</option><option value="saved">Đã lưu</option><option value="new">Chưa thuộc</option><option value="known">Đã thuộc</option>${courses.map((c,b)=>'<optgroup label="Inspire '+(b+1)+'"><option value="b'+b+'">Toàn bộ A'+(b+1)+'</option>'+c.map(l=>`<option value="${l.id}">A${b+1} · ${l.n}. ${l.name}</option>`).join('')+'</optgroup>').join('')}</select>${searchbox('Tìm từ tiếng Pháp, tiếng Việt…','filterWords')}${btn('startDeck(selectedWords)',icon('layers')+' Học thẻ','primary','Học thẻ từ')}</div><div id="pane"></div>`;filterWords()
+ main.innerHTML=`<div class="spread wrapline"><h1>Từ vựng</h1>${link('dictionary',icon('book-a',17)+' Tra từ điển','soft')}</div><p>Ôn theo bài học, tìm nghĩa hoặc tạo bộ thẻ từ đã lưu.</p><div class="filters flex wrapline"><select aria-label="Lọc từ" id="filter" onchange="filterWords()"><option value="all">Tất cả từ</option><option value="saved">Đã lưu</option><option value="new">Chưa thuộc</option><option value="known">Đã thuộc</option>${courses.map((c,b)=>'<optgroup label="Inspire '+(b+1)+'"><option value="b'+b+'">Toàn bộ A'+(b+1)+'</option>'+c.map(l=>`<option value="${l.id}">A${b+1} · ${l.n}. ${l.name}</option>`).join('')+'</optgroup>').join('')}</select>${searchbox('Tìm từ tiếng Pháp, tiếng Việt…','filterWords')}${btn('startDeck(selectedWords)',icon('layers')+' Học thẻ','primary','Học thẻ từ')}</div><div id="pane"></div>`;filterWords()
 }
 function filterWords(){
  let f=$('#filter').value,q=norm($('#query').value)
@@ -378,6 +385,8 @@ function reader(b,p,cahier=false){
 }
 function scale(d){zoom=Math.max(0.75,Math.min(3,zoom+d));$('.paper img').style.width=zoom*100+'%'}
 function render(){
+ clearTimeout(lookupTimer)
+ if($('#shelf')&&'speechSynthesis' in window)speechSynthesis.cancel()
  flush()
  const lastTab=section
  if(soundURL)URL.revokeObjectURL(soundURL)
@@ -388,6 +397,7 @@ function render(){
  if(part==='learn')learn(all.find(l=>l.id===a),b||'study',g===undefined?undefined:+g,q===undefined?undefined:+q)
  else if(part==='unit')unit(+a,+b)
  else if(part==='practice')practiceIndex(a,b)
+ else if(part==='dictionary')dictionary(a,b)
  else if(part==='words')vocabulary()
  else if(part==='notes')notes()
  else if(part==='books')books()

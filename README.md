@@ -2,6 +2,12 @@
 
 Trang web tĩnh tiếng Việt gồm 16 chương, 63 bài học, 326 mục từ vựng và 557 trang tài liệu (309 trang Livre và 248 trang Cahier). Mở [web học tập](https://hihiu25jusssss.github.io/inspire-francais/) hoặc chạy máy chủ cục bộ từ thư mục dự án bằng `python3 -m http.server 8000` rồi vào http://localhost:8000.
 
+## Từ điển
+
+Tra [Pháp → Việt](https://hihiu25jusssss.github.io/inspire-francais/#dictionary/fr/) hoặc [Việt → Pháp](https://hihiu25jusssss.github.io/inspire-francais/#dictionary/vi/). Có thể gõ không dấu, chọn từ gợi ý, nhấn biểu tượng loa để nghe tiếng Pháp và đánh dấu để ôn lại. Mục Từ vựng cũng cho phép chọn trực tiếp từ trên mỗi dòng để tra theo ngôn ngữ tương ứng.
+
+Dữ liệu được tải theo chiều tra khi mở từ điển. Từ đã lưu đi kèm bản sao tiến độ. [Nguồn, giấy phép và cách tạo dữ liệu](lexicon/README.md).
+
 ## Sử dụng
 
 - Tìm bài bằng tên tiếng Pháp hoặc tiếng Việt, có thể gõ không dấu. Phím / đưa con trỏ vào ô tìm kiếm.
