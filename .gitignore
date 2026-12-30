@@ -1,0 +1,9 @@
+.env*
+*.json
+*.mp3
+*.ogg
+*.wav
+*.m4a
+*.zip
+.DS_Store
+__pycache__/
