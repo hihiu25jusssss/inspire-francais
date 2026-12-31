@@ -73,7 +73,7 @@ function workbook(l,index=sourceIndex(l),num){
  const pageNums=g.ends?g.ends.map((_,i)=>g.left+i):g.summary?[g.left]:[g.left,g.left+1]
  shownPage=g.left+(g.ends?g.ends.findIndex(last=>problem<=last):Number(problem>=g.split))
  const currentURL='#'+lessonURL(l)+'/work/'+index+'/'+problem
- history.replaceState(null,'',currentURL)
+ setURL(currentURL)
  if(st.lastWork!==currentURL.slice(1)){
   st.lastWork=currentURL.slice(1);dirty=true;clearTimeout(pendingSave);pendingSave=setTimeout(()=>save(),350)
  }

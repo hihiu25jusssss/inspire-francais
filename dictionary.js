@@ -10,11 +10,12 @@ const otherLang=d=>d==='fr'?'vi':'fr'
 const dictPath=(d,w='')=>'dictionary/'+d+'/'+encodeURIComponent(w)
 const dictKey=(d,w)=>d+':'+w
 let lookupLang='fr',lookupTimer,lookupList=[],lookupVersion=0
+const lexiconURL=d=>'lexicon/'+d+'.js?v=3'
 function loadLexicon(d){
  if(lexData[d])return Promise.resolve()
  if(!lexLoads[d])lexLoads[d]=new Promise((resolve,reject)=>{
   const js=document.createElement('script')
-  js.src='lexicon/'+d+'.js?v=3'
+  js.src=lexiconURL(d)
   js.onload=()=>lexData[d]?resolve():reject()
   js.onerror=reject
   document.head.appendChild(js)
@@ -136,6 +137,7 @@ function dictBookmark(i,button){
  save()
  const marked=!!st.dictionary[k]
  button.classList.toggle('marked',marked)
+ if(marked)motion(button.firstChild,'pop')
  button.setAttribute('aria-pressed',marked)
  button.title=marked?'Bỏ lưu':'Lưu từ'
  button.setAttribute('aria-label',button.title)
@@ -197,7 +199,7 @@ function lookupNow(push=false){
  const input=$('#query'),d=lookupLang,idx=lexIndexes[d]
  if(!input||!$('#lookup-results'))return
  const q=input.value.trim()
- if(push)history.replaceState(null,'','#'+dictPath(d,q))
+ if(push)setURL('#'+dictPath(d,q))
  if(!idx)return
  const sample=d==='fr'?'bonjour':'xin chào'
  lookupList=matchEntries(idx,d,q||sample)
@@ -234,6 +236,7 @@ async function dictionary(dir,raw){
  <aside><div class="card pad" id="shelf"></div><p class="lex-credit">Nghĩa và ví dụ từ <a href="https://vi.wiktionary.org/" target="_blank" rel="noopener">Wiktionary tiếng Việt</a> và <a href="https://fr.wiktionary.org/" target="_blank" rel="noopener">Wiktionnaire</a> qua <a href="https://kaikki.org/" target="_blank" rel="noopener">Kaikki.org</a>. Dữ liệu đã rút gọn theo <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, kèm từ vựng Inspire.</p></aside></div>`
  dictShelf()
  if(!lexIndexes[d]||!lexData[d]){
+  $('#lookup-results').innerHTML='<div class="card pad ghost"><i></i><i></i><i></i></div>'
   try{
    await loadLexicon(d)
    if(!lexIndexes[d]||lexIndexes[d].partial)lexIndexes[d]=makeIndex(d,lexData[d])
