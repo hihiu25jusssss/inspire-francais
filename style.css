@@ -160,7 +160,7 @@ select,.readbar input,.choose-unit select{padding:11px;border:1px solid var(--ed
 .more-work{margin:18px 0}
 .response{display:block;font-size:.9rem}
 .response textarea{min-height:115px;margin-top:9px;font-size:.96rem}
-.hear-list{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.hear-list{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .preview-book,.track-list{margin-top:18px}
 .samples{display:flex;gap:14px;overflow:auto}
 .samples a{flex:1;flex-direction:column;min-width:100px;max-width:210px;color:var(--link);text-align:center}
@@ -545,4 +545,40 @@ inspire-audio audio{display:block;height:44px;margin:9px 0 10px}
  .work-player{position:static}
  .work-player + .sheet .sheet-book{position:static}
  .sheet{scroll-margin-top:0}
+}
+
+/* One activity per row. Page and zoom controls only update the original scan. */
+.listen-heading,.listen-extra{margin:18px 0}
+.listen-heading .save-status{margin:0 auto 0 4px}
+.listen-task{
+ display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+ grid-template-areas:"figure prompt" "figure fields";grid-template-rows:auto 1fr;
+ align-items:start;column-gap:24px
+}
+.listen-prompt{grid-area:prompt}
+.listen-fields{grid-area:fields;min-width:0}
+.listen-fields inspire-audio{margin-top:0}
+.listen-figure{grid-area:figure;min-width:0;margin:0;border:1px solid var(--edge);border-radius:15px;overflow:hidden;background:var(--raise)}
+.listen-task .listen-figure{position:sticky;top:12px}
+.figure-bar{display:flex;align-items:center;justify-content:space-between;padding:7px;gap:4px;flex-wrap:wrap}
+.figure-bar .flex{gap:2px}
+.figure-bar button{padding:7px 10px;min-height:36px;font-size:.8rem;font-weight:700;border-radius:9px;white-space:nowrap}
+.figure-bar .round{width:36px;height:36px;padding:0}
+.figure-bar [aria-pressed=true]{color:var(--link);background:var(--card);box-shadow:0 1px 4px #13255316}
+.figure-bar button:hover{color:var(--link)}
+.figure-scroll{max-height:min(70dvh,700px);overflow:auto;background:white;scrollbar-width:thin}
+.figure-frame{position:relative;overflow:hidden}
+.figure-frame img{display:block;width:var(--scan-width,100%);max-width:none;height:var(--scan-height,auto)}
+.figure-frame[style*="--scan-width"] img{position:absolute;left:var(--scan-left);top:var(--scan-top)}
+.more-work .listen-figure{margin:12px 0 16px}
+@media(max-width:900px){
+ .listen-task{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"prompt" "figure" "fields";row-gap:8px}
+ .listen-task .listen-figure{position:static;margin-bottom:6px}
+ .listen-prompt .concept{margin-bottom:6px}
+ .figure-scroll{max-height:52dvh}
+}
+@media(max-width:480px){
+ .figure-bar{padding:5px}
+ .figure-bar button{padding:6px;font-size:.73rem}
+ .figure-bar .round{width:32px}
 }

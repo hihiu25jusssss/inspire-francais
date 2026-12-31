@@ -43,7 +43,7 @@ function study(l){
  $('#pane').innerHTML=`${sourceIntro(l)}<div class="cols"><section class="card pad"><div class="tag">MẪU CÂU</div><h2 class="fr" lang="fr">${example}</h2><p>${l.tr}</p><div class="tip">${icon('lightbulb')}<span>${l.tip}</span></div></section><section class="card pad"><div class="spread"><h3>Trang sách gốc</h3>${pageLink(l.b,l.page,'Đọc')}</div>${scans(l)}</section></div>
  <div class="spread wrapline"><h2>Hiểu và thực hành</h2>${saveLabel()}</div><div class="cols lesson-theory">${topics.map((t,i)=>mini(l,t,i)).join('')}</div>
  ${sourceScans(l)}<div class="cols more-work"><section class="card pad"><div class="tag">NÓI VÀ VIẾT</div><p class="concept">${challenges[all.indexOf(l)]}</p>${response(l,'produce','Bài làm của bạn','Viết câu trả lời hoặc dàn ý bằng tiếng Pháp…')}${saveLabel()}</section>
- <section class="card pad"><div class="tag">LUYỆN NGHE</div><p class="concept">${hear[0]}</p>${forQuestion(l,0)}${response(l,'audio0','Kết quả nghe','Ghi từ khóa và câu trả lời…')}${link(url+'/listen',icon('headphones')+' Mở bài nghe'+(hear.length>1?' ('+hear.length+')':''),'back')}</section></div>
+ <section class="card pad"><div class="tag">LUYỆN NGHE</div><p class="concept">${hear[0]}</p>${listeningFigure(l,0)}${forQuestion(l,0)}${response(l,'audio0','Kết quả nghe','Ghi từ khóa và câu trả lời…')}${link(url+'/listen',icon('headphones')+' Mở bài nghe'+(hear.length>1?' ('+hear.length+')':''),'back')}</section></div>
  <div class="spread wrapline"><h2>Từ vựng · ${l.words.length}</h2>${link(url+'/cards','Học thẻ từ '+icon('arrow-right',17),'back')}</div>${wordlist(words([l]))}<div class="center wrapline">${link(url+'/work','Bài tập sách '+icon('arrow-right',17),'primary')}${link(url+'/quiz','Trắc nghiệm','soft')}</div>`
 }
 let sheetIndex,problem,shownPage,magnification
@@ -135,21 +135,126 @@ function enlarge(by){
  magnification=Math.min(3,Math.max(1,magnification+by))
  $('.page-layer').style.width=magnification*100+'%'
 }
+// Focus rectangles in a 200 × 283 reference view of each Livre scan.
+// [page offset, left, top, right, bottom]. Both full pages remain available.
+const listeningViews={
+ 'A1-1':[[0,0,0,194,193],[0,0,89,193,193],[1,12,22,133,72],[1,12,78,133,246],[1,135,22,188,188]],
+ 'A1-2':[[0,0,46,192,242],[1,12,144,134,268]],
+ 'A1-4':[[0,5,58,198,230],[1,105,210,190,268]],
+ 'A1-5':[[0,5,60,195,268],[1,0,12,100,157]],
+ 'A1-6':[[0,5,60,194,268]],
+ 'A1-8':[[0,0,48,195,271]],
+ 'A1-9':[[0,102,136,195,270]],
+ 'A1-10':[[0,9,143,193,267]],
+ 'A1-11':[[0,4,51,190,239]],
+ 'A1-12':[[0,4,50,200,270]],
+ 'A1-13':[[1,7,13,101,230]],
+ 'A1-14':[[1,11,10,100,108]],
+ 'A1-15':[[0,4,50,194,215]],
+ 'A1-16':[[0,2,53,193,270]],
+ 'A1-17':[[0,6,57,193,270]],
+ 'A1-18':[[0,0,51,194,268]],
+ 'A1-20':[[1,7,8,102,169]],
+ 'A1-21':[[1,5,12,102,191]],
+ 'A1-22':[[0,7,55,194,266]],
+ 'A1-24':[[0,5,52,195,270]],
+ 'A1-25':[[0,5,51,193,266]],
+ 'A1-27':[[0,4,49,196,276]],
+ 'A1-28':[[1,4,14,102,151]],
+ 'A1-29':[[1,7,35,100,184]],
+ 'A1-30':[[1,4,15,100,184]],
+ 'A2-1':[[0,77,34,186,266]],
+ 'A2-2':[[1,12,6,101,168]],
+ 'A2-3':[[1,12,29,102,164]],
+ 'A2-4':[[0,0,52,187,270]],
+ 'A2-5':[[1,11,4,103,201]],
+ 'A2-6':[[1,9,8,103,123]],
+ 'A2-7':[[1,5,8,101,208]],
+ 'A2-8':[[0,6,56,188,272],[1,9,126,189,231]],
+ 'A2-9':[[0,5,47,197,279]],
+ 'A2-10':[[0,5,47,191,277]],
+ 'A2-11':[[1,10,46,105,193]],
+ 'A2-13':[[0,4,44,193,277]],
+ 'A2-14':[[1,13,4,101,184]],
+ 'A2-15':[[0,6,43,192,272]],
+ 'A2-16':[[0,3,64,190,275]],
+ 'A2-17':[[0,0,48,98,279]],
+ 'A2-18':[[0,6,44,194,277]],
+ 'A2-19':[[0,4,46,99,278]],
+ 'A2-20':[[0,1,51,190,278]],
+ 'A2-21':[[1,8,6,99,177]],
+ 'A2-22':[[1,11,11,102,190]],
+ 'A2-23':[[1,10,6,100,209]],
+ 'A2-25':[[1,11,10,102,196]],
+ 'A2-26':[[1,12,4,102,210]],
+ 'A2-27':[[1,9,5,103,213]],
+ 'A2-28':[[1,2,106,197,268]],
+ 'A2-29':[[0,6,48,191,159]],
+ 'A2-30':[[0,6,47,99,277]],
+ 'A2-31':[[0,5,46,102,276]],
+ 'A2-32':[[1,5,169,197,279]]
+}
+function listeningFigure(l,i){
+ const g=lessonData(l).groups[0],focus=listeningViews[l.id]?.[i]
+ const views=[[0],[1]]
+ if(focus)views.unshift(focus)
+ const buttons=views.map(([offset,x,y,right,bottom],index)=>{
+  const p=g.left+offset,caption=x==null?'Tr. '+p:'Đề bài'
+  const rect=x==null?'':`data-rect="${[x,y,right-x,bottom-y].join(',')}"`
+  return `<button type="button" data-page="${p}" ${rect} aria-pressed="${!index}" onclick="switchListeningView(this)">${caption}</button>`
+ }).join('')
+ const p=g.left+(focus?.[0]||0)
+ const crop=focus?listeningCrop(focus[1],focus[2],focus[3]-focus[1],focus[4]-focus[2]):''
+ return `<figure class="listen-figure" data-level="${l.b}">
+ <div class="figure-bar"><div class="flex">${buttons}</div><div class="flex">
+ ${btn('zoomListening(this,-1)',icon('zoom-out',17),'round','Thu nhỏ hình bài nghe')}
+ ${btn('zoomListening(this,1)',icon('zoom-in',17),'round','Phóng to hình bài nghe')}</div></div>
+ <div class="figure-scroll" tabindex="0" aria-label="Hình và đề bài gốc">
+ <div class="figure-frame" style="${crop}"><img src="${studentPage(l.b,p)}" alt="Livre A${l.b+1} · Leçon ${l.n} · Trang PDF ${p}" loading="lazy"></div></div></figure>`
+}
+function listeningCrop(x,y,w,h){
+ return `aspect-ratio:${w}/${h};--scan-width:${20000/w}%;--scan-height:${28300/h}%;--scan-left:${-100*x/w}%;--scan-top:${-100*y/h}%`
+}
+function switchListeningView(button){
+ const figure=button.closest('figure'),frame=figure.querySelector('.figure-frame')
+ const {page,rect}=button.dataset,img=frame.querySelector('img')
+ figure.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',b===button))
+ frame.style.cssText=rect?listeningCrop(...rect.split(',').map(Number)):''
+ img.src=studentPage(+figure.dataset.level,+page)
+ img.alt=img.alt.replace(/PDF \d+$/,'PDF '+page)
+ frame.parentElement.scrollTo(0,0)
+}
+function zoomListening(button,by){
+ const frame=button.closest('figure').querySelector('.figure-frame'),box=frame.parentElement
+ const old=parseInt(frame.style.width)||100,next=Math.max(100,Math.min(300,old+by*50))
+ const x=box.scrollLeft+box.clientWidth/2,y=box.scrollTop+box.clientHeight/2
+ frame.style.width=next+'%'
+ box.scrollTo(x*next/old-box.clientWidth/2,y*next/old-box.clientHeight/2)
+}
 function hearing(l){
  const {hear}=lessonData(l),items=livreFor(l),k=(l.b+1)+'l'
  const more=audioBanks[k].filter(t=>t.unit===l.unit+1&&(t.review||t.title.startsWith('Préparation')))
- return `<div class="cols hearing"><div class="card pad"><div class="spread wrapline"><h3>${icon('headphones')} Leçon ${l.n} · Livre</h3>${audioLink(k,items[0]?.n||more[0]?.n||2)}</div>
- ${items.length?audioSet(k,items):'<p>Leçon này không có piste Livre riêng. Dùng phần tự luyện hoặc chọn audio bên dưới.</p>'}
+ const questions=hear.map((q,i)=>`<article class="card pad listen-task">
+ <div class="listen-prompt"><div class="tag">NGHE · ${i+1}</div><p class="concept">${q}</p></div>
+ ${listeningFigure(l,i)}
+ <div class="listen-fields">${forQuestion(l,i)}${response(l,'audio'+i,'Câu trả lời','Ghi câu trả lời theo từng ý…')}</div>
+ </article>`).join('')
+ return `<div class="spread wrapline listen-heading"><h3>${icon('headphones')} Luyện nghe · Livre A${l.b+1}</h3>${saveLabel()}${link(lessonURL(l)+'/work/0','Làm bài trên sách','soft')}</div>
+ <div class="hear-list">${questions}
+ <article class="card pad listen-task">
+ <div class="listen-prompt"><div class="tag">NGHE LẠI</div><p class="concept">Chọn một đoạn ngắn liên quan đến “${l.vi.toLowerCase()}”. Nghe hai lần, chép nguyên câu rồi gạch dưới từ bạn chưa chắc.</p></div>
+ ${listeningFigure(l)}
+ <div class="listen-fields">${audioSet(k,items)}${response(l,'dictation','Chính tả','Chép lại câu tiếng Pháp…')}</div>
+ </article></div>
+ ${listenLinks(l)}
+ <section class="card pad listen-extra"><div class="spread wrapline"><h3>Nghe thêm · Leçon ${l.n}</h3>${audioLink(k,items[0]?.n||more[0]?.n||2)}</div>
+ ${items.length?'':'<p>Leçon này không có piste Livre riêng. Bạn có thể chọn tệp cá nhân để tự luyện.</p>'}
  ${more.length?'<details class="all-listening"><summary>Ôn tập Unité '+(l.unit+1)+' · '+more.length+' piste</summary>'+audioSet(k,more)+'</details>':''}
  <details class="old-upload"><summary>Audio cá nhân của leçon</summary>
  <label class="soft">${icon('upload')} Chọn audio<input hidden type="file" accept="audio/*" onchange="audioFile(this.files[0])"></label><div id="audio"></div>
  <small>Tệp này chỉ lưu trên máy, độc lập với từng piste.</small></details>
- ${l.b?pageLink(1,146,'Tra lời thoại A2'):''}</div><div class="card pad"><div class="spread"><h3>Đề và hình</h3>${link(lessonURL(l)+'/work/0','Bài tập gốc','soft')}</div>${scans(l)}</div></div>
- ${listenLinks(l)}<div class="spread wrapline"><h2>Câu hỏi nghe</h2>${saveLabel()}</div>
- <div class="hear-list">${hear.map((q,i)=>`<article class="card pad"><div class="tag">NGHE · ${i+1}</div><p class="concept">${q}</p>${forQuestion(l,i)}${response(l,'audio'+i,'Câu trả lời','Ghi câu trả lời theo từng ý…')}</article>`).join('')}
- <article class="card pad"><div class="tag">NGHE LẠI</div><p class="concept">Chọn một đoạn ngắn liên quan đến “${l.vi.toLowerCase()}”. Nghe hai lần, chép nguyên câu rồi gạch dưới từ bạn chưa chắc.</p>${response(l,'dictation','Chính tả','Chép lại câu tiếng Pháp…')}</article></div>`
+ ${l.b?pageLink(1,146,'Tra lời thoại A2'):''}</section>`
 }
-
 // All lessons that refer to the same book page share its annotations.
 let pen=0,pageMarks=[]
 function markKey(l,g,p){
