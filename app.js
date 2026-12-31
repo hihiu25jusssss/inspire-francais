@@ -439,11 +439,11 @@ function answer(i,el){
  $('#feedback').innerHTML=`<p><b>${i?'Chưa đúng. Đáp án là '+quiz[step].opts[0]+'.':'Chính xác !'}</b> ${quiz[step].hint}</p>${btn('advanceQuiz()',step+1==quiz.length?'Xem kết quả':'Câu tiếp theo','primary')}`
  $('#feedback button').focus({preventScroll:true})
 }
-let soundURL,db
+let soundURL,db,openingAudio
 async function tracks(action,k,file){
- if(!db)db=await new Promise((resolve,reject)=>{
- let r=indexedDB.open('inspire-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('tracks');r.onsuccess=()=>resolve(r.result);r.onerror=reject
- })
+ if(!db)db=await (openingAudio??=new Promise((resolve,reject)=>{
+ let r=indexedDB.open('inspire-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('tracks');r.onsuccess=()=>resolve(r.result);r.onerror=()=>{openingAudio=null;reject(r.error)}
+ }))
  return new Promise((resolve,reject)=>{
  let t=db.transaction('tracks','readwrite'),o=t.objectStore('tracks')
  let r=action==='get'?o.get(k):action==='delete'?o.delete(k):o.put(file,k)
@@ -452,26 +452,27 @@ async function tracks(action,k,file){
 }
 async function listen(l){
  $('#pane').innerHTML=hearing(l)
- try{let f=await tracks('get',l.id);if(f&&cur===l&&$('#audio'))player(f)}catch{}
+ try{let f=await tracks('get',l.id);if(f&&cur===l&&$('#audio')&&!$('#audio audio'))player(f)}catch{}
 }
 function player(f){
  if(soundURL)URL.revokeObjectURL(soundURL)
  soundURL=URL.createObjectURL(f)
- $('#audio').innerHTML=`<p>${esc(f.name)}</p><audio controls src="${soundURL}"></audio><div class="spread"><select aria-label="Tốc độ phát" onchange="$('audio').playbackRate=+this.value"><option>1</option><option>0.75</option><option>0.5</option><option>1.25</option></select>${btn('removeAudio()','Bỏ tệp','back')}</div>`
+ $('#audio').closest('details').open=true
+ $('#audio').innerHTML=`<p>${esc(f.name)}</p><audio controls src="${soundURL}"></audio><div class="spread"><select aria-label="Tốc độ phát" onchange="$('#audio audio').playbackRate=+this.value"><option>1</option><option>0.75</option><option>0.5</option><option>1.25</option></select>${btn('removeAudio()','Bỏ tệp','back')}</div>`
 }
 async function audioFile(f){
  if(!f)return
  player(f)
- try{await tracks('put',$('#audio').dataset.key||cur.id,f);toast('Đã lưu tệp cho bài này trên máy.')}catch{toast('Chỉ phát trong phiên này. Trình duyệt không cho lưu audio.')}
+ try{await tracks('put',cur.id,f);toast('Đã lưu tệp cho bài này trên máy.')}catch{toast('Chỉ phát trong phiên này. Trình duyệt không cho lưu audio.')}
 }
 async function removeAudio(){
  $('#audio').innerHTML='';if(soundURL)URL.revokeObjectURL(soundURL)
- try{await tracks('delete',$('#audio').dataset.key||cur.id)}catch{}
+ try{await tracks('delete',cur.id)}catch{}
 }
 const resources=[[[11,'Mục lục'],[114,'DELF A1'],[120,'Ngữ âm'],[124,'Ngữ pháp'],[134,'Chia động từ'],[138,'Đáp án']],[[11,'Mục lục'],[118,'DELF A2'],[126,'Ngữ pháp'],[138,'Chia động từ'],[142,'Ngữ âm'],[146,'Lời thoại'],[158,'Đáp án']]]
 function studentPage(b,p){return typeof images!=='undefined'?images[page(b,p)]:page(b,p)}
 function books(){
- main.innerHTML='<h1>Thư viện</h1><p>Đọc trọn bộ trang sách và tra cứu phụ lục theo số trang PDF.</p>'+courses.map((c,b)=>`<section class="card unithead"><img class="book" src="img/book${b+1}.webp" alt=""><div><h2>Inspire ${b+1} · A${b+1}</h2><p>${b?163:146} trang</p><div class="flex wrapline">${link('read/'+b+'/'+(st.pages[b]||1),st.pages[b]?'Đọc tiếp · '+st.pages[b]:'Đọc sách','primary')}${resources[b].map(([p,t])=>pageLink(b,p,t)).join('')}</div></div></section>`).join('')
+ main.innerHTML='<h1>Thư viện</h1><p>Đọc trọn bộ trang sách và tra cứu phụ lục theo số trang PDF.</p><div class="start-work card"><div><h3>Kho audio · 533 piste</h3><small>Inspire A1 và A2 · Livre, Cahier và DELF</small></div>'+audioLink()+'</div>'+courses.map((c,b)=>`<section class="card unithead"><img class="book" src="img/book${b+1}.webp" alt=""><div><h2>Inspire ${b+1} · A${b+1}</h2><p>${b?163:146} trang</p><div class="flex wrapline">${link('read/'+b+'/'+(st.pages[b]||1),st.pages[b]?'Đọc tiếp · '+st.pages[b]:'Đọc sách','primary')}${resources[b].map(([p,t])=>pageLink(b,p,t)).join('')}</div></div></section>`).join('')
  main.insertAdjacentHTML("beforeend",collection())
 }
 let zoom=1
@@ -499,7 +500,7 @@ function render(){
  if(soundURL)URL.revokeObjectURL(soundURL)
  section='';resize();window.scrollTo(0,0);dialog.close()
  let [part='home',a,b,g,q]=location.hash.slice(1).split('/')
- header(part==='learn'&&b==='work'?'practice':['read','cahier'].includes(part)?'books':nav.some(n=>n[0]==part)?part:'home')
+ header(part==='learn'&&b==='work'?'practice':['read','cahier','audio'].includes(part)?'books':nav.some(n=>n[0]==part)?part:'home')
  try{
  if(part==='learn')learn(all.find(l=>l.id===a),b||'study',g===undefined?undefined:+g,q===undefined?undefined:+q)
  else if(part==='unit')unit(+a,+b)
@@ -508,6 +509,7 @@ function render(){
  else if(part==='words')vocabulary()
  else if(part==='notes')notes()
  else if(part==='books')books()
+ else if(part==='audio')audioHub(a,+b)
  else if(part==='read'||part==='cahier')reader(+a,+b,part==='cahier')
  else home()
  }catch(err){console.error(err);home()}

@@ -43,7 +43,7 @@ function study(l){
  $('#pane').innerHTML=`${sourceIntro(l)}<div class="cols"><section class="card pad"><div class="tag">MẪU CÂU</div><h2 class="fr" lang="fr">${example}</h2><p>${l.tr}</p><div class="tip">${icon('lightbulb')}<span>${l.tip}</span></div></section><section class="card pad"><div class="spread"><h3>Trang sách gốc</h3>${pageLink(l.b,l.page,'Đọc')}</div>${scans(l)}</section></div>
  <div class="spread wrapline"><h2>Hiểu và thực hành</h2>${saveLabel()}</div><div class="cols lesson-theory">${topics.map((t,i)=>mini(l,t,i)).join('')}</div>
  ${sourceScans(l)}<div class="cols more-work"><section class="card pad"><div class="tag">NÓI VÀ VIẾT</div><p class="concept">${challenges[all.indexOf(l)]}</p>${response(l,'produce','Bài làm của bạn','Viết câu trả lời hoặc dàn ý bằng tiếng Pháp…')}${saveLabel()}</section>
- <section class="card pad"><div class="tag">LUYỆN NGHE</div><p class="concept">${hear[0]}</p>${response(l,'audio0','Kết quả nghe','Ghi từ khóa và câu trả lời…')}${link(url+'/listen',icon('headphones')+' Mở bài nghe'+(hear.length>1?' ('+hear.length+')':''),'back')}</section></div>
+ <section class="card pad"><div class="tag">LUYỆN NGHE</div><p class="concept">${hear[0]}</p>${forQuestion(l,0)}${response(l,'audio0','Kết quả nghe','Ghi từ khóa và câu trả lời…')}${link(url+'/listen',icon('headphones')+' Mở bài nghe'+(hear.length>1?' ('+hear.length+')':''),'back')}</section></div>
  <div class="spread wrapline"><h2>Từ vựng · ${l.words.length}</h2>${link(url+'/cards','Học thẻ từ '+icon('arrow-right',17),'back')}</div>${wordlist(words([l]))}<div class="center wrapline">${link(url+'/work','Bài tập sách '+icon('arrow-right',17),'primary')}${link(url+'/quiz','Trắc nghiệm','soft')}</div>`
 }
 let sheetIndex,problem,shownPage,magnification
@@ -88,7 +88,7 @@ function workbook(l,index=sourceIndex(l),num){
  </div><div class="sheet-scroll"><div class="page-layer" onclick="annotate(event)"><img id="original" draggable="false" alt="Trang bài tập"><div id="marks"></div></div></div></div>
  <div class="card pad work-answer"><div class="spread"><h3>${g.name}</h3><small id="written"></small></div>
  <div class="numbers">${nums.map(n=>btn('workbook(cur,'+index+','+n+')',g.summary?'Tự đánh giá':n,'number '+(n===problem?'chosen':'')+(filled(l,g,n)?' filled':''),'Hoạt động '+n)).join('')}</div>
- <p class="concept">${hint}</p>${g.audio?.[problem]?audioSlot(g.audio[problem]):''}
+ <p class="concept">${hint}</p>${workAudio(l,g,problem)}
  ${guided(l,g,problem)}
  ${response(taskOwner(l,g),taskID(l,g,problem),g.summary?'Tự đánh giá':'Câu trả lời · Bài '+problem)}
  ${saveLabel()}<div class="spread wrapline">${problem>g.from?btn('workbook(cur,'+index+','+(problem-1)+')',icon('chevron-left',16)+' Trước','soft'):'<span></span>'}${next}</div>
@@ -101,7 +101,6 @@ function workbook(l,index=sourceIndex(l),num){
  if(previous===shownPage)$('.sheet-scroll').scrollTo(left,top)
  if($('.sheet').getBoundingClientRect().top<0)$('.sheet').scrollIntoView({block:'start'})
  motion($('.work-answer'),'enter')
- if(g.audio?.[problem])loadSlot(l,g.audio[problem])
 }
 function refreshTask(){
  if(!$('#written'))return
@@ -136,13 +135,17 @@ function enlarge(by){
  $('.page-layer').style.width=magnification*100+'%'
 }
 function hearing(l){
- const {hear}=lessonData(l)
- return `<div class="cols"><div class="card pad"><h3>${icon('headphones')} Bài nghe · Leçon ${l.n}</h3><p>Đọc câu hỏi trước. Khi có tệp, chọn đúng piste ghi cạnh hình tai nghe trên trang sách.</p>
- <label class="primary">${icon('upload')} Chọn audio<input hidden type="file" accept="audio/*" onchange="audioFile(this.files[0])"></label><div id="audio"></div>
- <p class="muted">Máy giữ tệp gần nhất của bài. Thay tệp không làm mất câu trả lời.</p>
+ const {hear}=lessonData(l),items=livreFor(l),k=(l.b+1)+'l'
+ const more=audioBanks[k].filter(t=>t.unit===l.unit+1&&(t.review||t.title.startsWith('Préparation')))
+ return `<div class="cols hearing"><div class="card pad"><div class="spread wrapline"><h3>${icon('headphones')} Leçon ${l.n} · Livre</h3>${audioLink(k,items[0]?.n||more[0]?.n||2)}</div>
+ ${items.length?audioSet(k,items):'<p>Leçon này không có piste Livre riêng. Dùng phần tự luyện hoặc chọn audio bên dưới.</p>'}
+ ${more.length?'<details class="all-listening"><summary>Ôn tập Unité '+(l.unit+1)+' · '+more.length+' piste</summary>'+audioSet(k,more)+'</details>':''}
+ <details class="old-upload"><summary>Audio cá nhân của leçon</summary>
+ <label class="soft">${icon('upload')} Chọn audio<input hidden type="file" accept="audio/*" onchange="audioFile(this.files[0])"></label><div id="audio"></div>
+ <small>Tệp này chỉ lưu trên máy, độc lập với từng piste.</small></details>
  ${l.b?pageLink(1,146,'Tra lời thoại A2'):''}</div><div class="card pad"><div class="spread"><h3>Đề và hình</h3>${link(lessonURL(l)+'/work/0','Bài tập gốc','soft')}</div>${scans(l)}</div></div>
  ${listenLinks(l)}<div class="spread wrapline"><h2>Câu hỏi nghe</h2>${saveLabel()}</div>
- <div class="hear-list">${hear.map((q,i)=>`<article class="card pad"><div class="tag">NGHE · ${i+1}</div><p class="concept">${q}</p>${response(l,'audio'+i,'Câu trả lời','Ghi câu trả lời theo từng ý…')}</article>`).join('')}
+ <div class="hear-list">${hear.map((q,i)=>`<article class="card pad"><div class="tag">NGHE · ${i+1}</div><p class="concept">${q}</p>${forQuestion(l,i)}${response(l,'audio'+i,'Câu trả lời','Ghi câu trả lời theo từng ý…')}</article>`).join('')}
  <article class="card pad"><div class="tag">NGHE LẠI</div><p class="concept">Chọn một đoạn ngắn liên quan đến “${l.vi.toLowerCase()}”. Nghe hai lần, chép nguyên câu rồi gạch dưới từ bạn chưa chắc.</p>${response(l,'dictation','Chính tả','Chép lại câu tiếng Pháp…')}</article></div>`
 }
 

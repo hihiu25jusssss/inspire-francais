@@ -18,11 +18,11 @@ const cahiers=[
  [60,[3,6,10,12],'1:44 2:44 10:45'],[64,[3,6,9,12],'1:46 9:47 12:48'],[68,[2,5,8,11],'1:49 3:50 9:51 11:52'],null,
  [74,[2,6,9,12],'1:54 2:54 5:55 9:56 12:57'],[78,[3,6,10,11],'1:58 2:58 10:59'],[82,[2,6,8,12],'2:60 9:61 12:62'],null,
  [88,[2,5,8,10],'2:64 8:65'],[92,[1,4,7,11],'2:66 3:67 8:68 11:69'],[96,[2,5,9,12],'2:70 7:71 9:72 12:73'],null,
- [102,[2,5,9,12],'1:75 5:76 9:77 12:78'],[106,[2,5,8,11],'2:79 9:80'],[110,[1,3,6,9],'4:81 7:82'],null
+ [102,[2,5,9,12],'1:75 5:76 9:77 12:78'],[106,[2,5,8,11],'2:79 9:80'],[110,[1,3,6,9],'4:81 7:82 9:83'],null
  ]]
 const testsByUnit=[
  [null,[22,2,1,16],[36,2,1,32],[50,2,1,46],[64,2,2,60],[78,2,1,68],[92,2,1,79],[106,2,3,90]],
- [[16,2,1,12],[30,3,1,22],[44,1,2,30],[58,1,2,43],[72,1,2,53],[86,1,2,63],[100,2,3,74],[114,2,3,83]]
+ [[16,2,1,12],[30,3,1,22],[44,1,2,30],[58,1,2,43],[72,1,2,53],[86,1,2,63],[100,2,3,74],[114,2,3,84]]
 ]
 const transcriptStarts=[120,120,121,122,124,125,126,127]
 function sheet(name,row,kind){
@@ -84,14 +84,4 @@ function workPrompt(l,g,n){
  if(g.audio[n])return 'Đọc các ý trong bài '+n+' trước khi nghe. Lượt đầu, xác định người nói và tình huống. Lượt sau, điền từng ý theo đề và kiểm tra từ khóa.'
  if(g.kind==='bilan')return 'Làm trọn bài '+n+' trong Bilan, gồm cả các ý nhỏ. Ghi điểm từng kỹ năng theo thang trên đề. Kết quả được dùng chung cho chương này.'
  return 'Làm lần lượt các ý của bài '+n+' theo đề gốc. Gõ trực tiếp lên trang hoặc ghi đáp án bên dưới. Dùng ví dụ mẫu để kiểm tra câu của bạn.'
-}
-function audioSlot(track){
- return `<div class="audio-slot"><b>Cahier · Piste ${track}</b><label class="soft">${icon('upload',16)} Chọn audio<input hidden type="file" accept="audio/*" onchange="audioFile(this.files[0])"></label><div id="audio" data-key="cahier-${cur.b}-${track}"></div></div>`
-}
-async function loadSlot(){
- const el=$('#audio')
- try{
-  const f=await tracks('get',el.dataset.key)
-  if(f&&el.isConnected&&!el.children.length)player(f)
- }catch{}
 }
