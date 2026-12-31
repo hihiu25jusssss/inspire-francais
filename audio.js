@@ -32,12 +32,12 @@ function lessonURLForAudio(b,i,g,n){return 'learn/A'+(b+1)+'-'+(i+1)+'/work/'+g+
 function livreFor(l){
  return audioBanks[(l.b+1)+'l'].filter(t=>t.lesson===l.n&&!t.review)
 }
-function audioSet(k,tracks,first){
+function audioSet(k,tracks,first,work=""){
  if(!tracks.length)return ''
  const nums=tracks.map(t=>t.n)
- return `<inspire-audio data-book="${k}" data-nums="${nums.join(',')}" data-first="${nums.includes(first)?first:nums[0]}"></inspire-audio>`
+ return `<inspire-audio ${work}data-book="${k}" data-nums="${nums.join(',')}" data-first="${nums.includes(first)?first:nums[0]}"></inspire-audio>`
 }
-function forQuestion(l,i){
+function questionTracks(l,i){
  let items=livreFor(l)
  if(l.id==='A1-1')items=items.filter(t=>[[2],[3,4],[5],[6],[7,8,9]][i]?.includes(t.n))
  else if(l.id==='A1-2')items=items.filter(t=>(i===0?[10,11]:[12]).includes(t.n))
@@ -45,24 +45,37 @@ function forQuestion(l,i){
  else if(l.id==='A1-5')items=items.filter(t=>(i===0?[21,22]:[23,24]).includes(t.n))
  else if(l.id==='A2-8')items=items.filter(t=>(i===0?[41,42]:[43]).includes(t.n))
  else items=items.filter(t=>!/(Vocabulaire|Phonétique)/.test(t.title))
- if(!items.length||/^(Tự luyện|Video)/.test(lessonData(l).hear[i]))return ''
- return audioSet((l.b+1)+'l',items)
+ return /^(Tự luyện|Video)/.test(lessonData(l).hear[i])?[]:items
 }
-function workAudio(l,g,n){
- const k=(l.b+1)+(g.kind?'c':'l'),data=audioBanks[k]
- if(g.kind)return g.audio[n]?audioSet(k,[data[g.audio[n]-1]]):''
- if(g.review)return audioSet(k,data.filter(t=>t.unit===l.unit+1&&t.review&&t.exercise===n))
- if(g.summary)return audioSet(k,data.filter(t=>t.unit===l.unit+1&&t.title.startsWith('Préparation au DELF')))
- const items=livreFor(l),direct=items.filter(t=>t.exercise===n)
- if(direct.length)return audioSet(k,direct)
+function forQuestion(l,i){
+ return audioSet((l.b+1)+'l',questionTracks(l,i))
+}
+function exerciseTracks(l,g,n){
+ const level=l.b+1
+ if(g.kind)return g.audio[n]?[audioBanks[level+'c'][g.audio[n]-1]]:[]
+ const unit=audioBanks[level+'l'].filter(t=>t.unit===l.unit+1)
+ if(g.review)return unit.filter(t=>t.review&&t.exercise===n)
+ if(g.summary)return []
+ const direct=livreFor(l).filter(t=>t.exercise===n)
+ if(direct.length)return direct
  for(const [i,q] of lessonData(l).hear.entries()){
-  const nums=q.match(/^Bài ([0-9– và]+)/)?.[1].match(/\d+/g)?.map(Number)
-  if(nums?.includes(n)){
-   const player=forQuestion(l,i)
-   if(player)return player
+  const refs=q.match(/^Bài ([0-9– và]+)/)?.[1]||''
+  for(const [,start,end] of refs.matchAll(/(\d+)(?:–(\d+))?/g)){
+   if(n>=+start&&n<=+(end||start))return questionTracks(l,i)
   }
  }
- return items.length?`<details class="all-listening"><summary>Audio de la leçon · ${items.length} piste</summary>${audioSet(k,items)}</details>`:''
+ return []
+}
+function workAudio(l,g,n){
+ const matches=exerciseTracks(l,g,n)
+ const cahier=g.kind&&Object.keys(g.audio).length
+ const k=(l.b+1)+(cahier?'c':'l')
+ const unit=audioBanks[k].filter(t=>t.unit===l.unit+1)
+ let items=cahier?unit.filter(t=>Object.values(g.audio).includes(t.n)):
+  g.review?unit.filter(t=>t.review):g.summary?unit.filter(t=>t.title.startsWith('Préparation')):livreFor(l)
+ if(!items.length)items=unit
+ const attrs=`class="work-player" data-problem="${n}" data-matches="${matches.map(t=>t.n).join(',')}" `
+ return audioSet(k,items,matches[0]?.n,attrs)
 }
 function audioLink(k='1l',n=2,title='Kho audio'){
  return link('audio/'+k+'/'+n,icon('headphones',17)+title,'soft')
@@ -84,22 +97,44 @@ class InspireAudio extends HTMLElement{
   this.list=this.dataset.nums.split(',').map(Number)
   this.token=0
   const k=this.k,bank=audioBanks[k]
+  const work=this.dataset.problem
   const many=this.list.length>1
+  const picker=many||work
   this.innerHTML=`<div class="spread track-head"><b>${icon('headphones',16)} ${recordings[k][0]}</b><span class="track-status" role="status"></span></div>
-  ${many?`<select aria-label="Chọn piste ${recordings[k][0]}">${this.list.map(n=>`<option value="${n}">Piste ${pisteNum(k,n)} · ${esc(shortTitle(bank[n-1]))}</option>`).join('')}</select>`:''}
+  <button class="primary track-play" type="button" disabled></button>
+  ${picker?`<select class="track-picker" aria-label="Chọn piste ${recordings[k][0]}">${this.list.map(n=>`<option value="${n}">${work?recordings[k][0]+' · ':''}Piste ${pisteNum(k,n)} · ${esc(shortTitle(bank[n-1]))}</option>`).join('')}</select>`:''}
   <div class="track-caption" lang="fr"></div>
   <audio controls preload="none"></audio>
+  ${work?`<button type="button" class="track-tools soft" aria-expanded="false" aria-label="Tốc độ, lặp, tệp trên máy" title="Tùy chọn nghe">${icon('settings',18)}</button>`:''}
+  <div class="track-error" role="status"></div>
+  <div class="track-options" ${work?'hidden':''}>
   <div class="transport">
   <button type="button" data-skip="-5" aria-label="Lùi 5 giây">−5 s</button>
   <button type="button" data-skip="5" aria-label="Tiến 5 giây">+5 s</button>
   <select class="speed" aria-label="Tốc độ phát">${[.5,.75,1,1.25].map(v=>`<option value="${v}" ${audioRate()===v?'selected':''}>${v}×</option>`).join('')}</select>
   <button type="button" class="repeat" aria-pressed="false">Lặp</button>
   <button type="button" class="segment" title="Bấm một lần để đặt A, bấm lần nữa để đặt B. Bấm tiếp để tắt lặp.">A–B</button></div>
-  <div class="track-error" role="status"></div>
   <details class="personal"><summary>Tệp trên máy</summary><div class="flex wrapline">
   <label class="soft">${icon('upload',15)} Chọn MP3<input hidden type="file" accept="audio/*"></label>
-  <button type="button" class="forget back">Bỏ tệp</button>${link('audio/'+k+'/'+this.n,'Nhập ZIP','back')}</div><small></small></details>`
+  <button type="button" class="forget back">Bỏ tệp</button>${link('audio/'+k+'/'+this.n,'Nhập ZIP','back')}</div><small></small></details></div>`
   this.a=this.querySelector('audio')
+  this.playButton=this.querySelector('.track-play')
+  this.playButton.onclick=()=>{
+   if(!this.a.paused&&!this.a.error)return this.a.pause()
+   if(this.a.error)this.a.load()
+   this.querySelector('.track-error').textContent=''
+   this.a.play().catch(err=>{
+    if(err.name==='NotAllowedError')this.querySelector('.track-error').textContent='Hãy bấm phát trên thanh âm thanh.'
+   })
+  }
+  for(const event of ['play','pause','ended','playing','waiting','error'])this.a.addEventListener(event,()=>this.playLabel())
+  if(work){
+   const toggle=this.querySelector('.track-tools'),options=this.querySelector('.track-options')
+   toggle.onclick=()=>{
+    options.hidden=!options.hidden
+    toggle.setAttribute('aria-expanded',!options.hidden)
+   }
+  }
   this.a.onplay=()=>{
    this.a.playbackRate=+this.querySelector('.speed').value
   }
@@ -108,7 +143,7 @@ class InspireAudio extends HTMLElement{
    if(!this.isConnected||!this.a.getAttribute('src')||!this.a.error)return
    this.querySelector('.track-error').innerHTML='Chưa phát được. Kiểm tra mạng hoặc chọn tệp trên máy. '+btn("this.closest('inspire-audio').selectTrack()",'Thử lại','back')
   }
-  if(many)this.querySelector('select').onchange=e=>this.selectTrack(+e.target.value)
+  if(picker)this.querySelector('.track-picker').onchange=e=>this.selectTrack(+e.target.value)
   this.querySelector('.speed').onchange=e=>{
    const v=this.a.playbackRate=+e.target.value
    try{localStorage.setItem('inspire-rate',v)}catch{}
@@ -140,6 +175,15 @@ class InspireAudio extends HTMLElement{
    try{await tracks('delete',audioKey(k,n));refreshPlayers(k,n)}catch{toast('Chưa thể bỏ tệp.')}
   }
   this.selectTrack()
+ }
+ playLabel(){
+  const a=this.a,problem=this.dataset.problem
+  const active=!a.paused&&!a.ended&&!a.error
+  const related=this.dataset.matches?.split(',').includes(String(this.n))
+  const action=problem?(related?'Nghe bài '+problem:'Nghe thêm'):'Nghe ngay'
+  const label=active?(a.readyState<3?'Đang tải…':'Tạm dừng'):a.error?'Thử lại':a.ended?'Nghe lại':action
+  this.playButton.textContent=(active?'Ⅱ  ':'▶  ')+label
+  this.playButton.title=problem&&!related?'Piste tham khảo, không phải audio riêng của bài '+problem:label
  }
  disconnectedCallback(){
   this.token++
@@ -173,6 +217,8 @@ class InspireAudio extends HTMLElement{
  use(file,label){
   this.release()
   this.a.src=file?(this.localURL=URL.createObjectURL(file)):streamURL(this.k,this.n)
+  this.playButton.disabled=false
+  this.playLabel()
   this.a.defaultPlaybackRate=+this.querySelector('.speed').value
   this.querySelector('.track-status').textContent=label
   this.querySelector('.forget').hidden=label!=='MP3 cá nhân'
@@ -186,6 +232,8 @@ class InspireAudio extends HTMLElement{
   this.a.removeAttribute('src');this.a.load();this.release()
   this.querySelector('.repeat').setAttribute('aria-pressed',false)
   this.querySelector('.track-error').textContent=''
+  this.playButton.disabled=true
+  this.playLabel()
   this.querySelector('.track-status').textContent='Đang mở…'
   this.querySelector('.personal a').href='#audio/'+k+'/'+n
   if(this.list.length>1)this.querySelector('select').value=n

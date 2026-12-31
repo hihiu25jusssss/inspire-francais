@@ -43,7 +43,7 @@ async function savedFirst(e,url){
 async function newestFirst(e,url){
  const box=await caches.open(CORE)
  const hit=await box.match(url)||await box.match(url,{ignoreSearch:true})
- const load=fetch(e.request).then(res=>{
+ const load=fetch(e.request,e.request.mode==='navigate'?{cache:'no-cache'}:{}).then(res=>{
   if(res.ok)e.waitUntil(put(CORE,url,res.clone()).catch(()=>{}))
   return res
  })

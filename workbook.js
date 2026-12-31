@@ -81,18 +81,19 @@ function workbook(l,index=sourceIndex(l),num){
  const hint=g.kind?workPrompt(l,g,problem):g.summary?'Làm phần Évaluez-vous. Ghi lại những câu đã làm được và phần còn vướng.':g.review?'Làm theo chỉ dẫn cạnh số bài trên trang S’entraîner.':activityHints[l.id]?.[problem-1]||'Làm tất cả các ý của hoạt động '+problem+' trên trang bên. Nếu cần trao đổi theo cặp, hãy viết lời của cả hai vai.'
  const next=problem<g.to?btn('nextTask()','Bài tiếp '+icon('chevron-right',15),'primary'):nextGroup!=null?btn('workbook(cur,'+nextGroup+')','Phần kế '+icon('arrow-right',15),'primary'):link(lessonURL(l)+'/quiz','Trắc nghiệm','primary')
  $('#pane').innerHTML=`<div class="flex wrapline sheet-tabs">${order.map(i=>btn('workbook(cur,'+i+')',groups[i].name,i===index?'primary':'soft')).join('')}</div>
+ ${workAudio(l,g,problem)}
  <div class="sheet"><div class="sheet-book card"><div class="spread paper-tools"><div class="flex wrapline">${pageNums.map(p=>btn('choosePage('+p+')','Tr. '+p,'page-button')).join('')}</div>
  <div class="flex">${btn('enlarge(-.25)',icon('zoom-out',18),'round','Thu nhỏ')}${btn('enlarge(.25)',icon('zoom-in',18),'round','Phóng to')}</div></div>
  <div class="paper-tools flex">
  ${[['Xem','hand'],['Gõ chữ','type'],['Đánh dấu','check'],['Xóa','eraser']].map(([t,ic],i)=>btn('setPen('+i+')',icon(ic,15)+t,'pen')).join('')}
  </div><div class="sheet-scroll"><div class="page-layer" onclick="annotate(event)"><img id="original" draggable="false" alt="Trang bài tập"><div id="marks"></div></div></div></div>
  <div class="card pad work-answer"><div class="spread"><h3>${g.name}</h3><small id="written"></small></div>
- <div class="numbers">${nums.map(n=>btn('workbook(cur,'+index+','+n+')',g.summary?'Tự đánh giá':n,'number '+(n===problem?'chosen':'')+(filled(l,g,n)?' filled':''),'Hoạt động '+n)).join('')}</div>
- <p class="concept">${hint}</p>${workAudio(l,g,problem)}
+ <div class="numbers">${nums.map(n=>btn('workbook(cur,'+index+','+n+')',g.summary?'Tự đánh giá':n+(exerciseTracks(l,g,n).length?icon('headphones',13):''),'number '+(n===problem?'chosen':'')+(filled(l,g,n)?' filled':''),'Hoạt động '+n)).join('')}</div>
+ <p class="concept">${hint}</p>
  ${guided(l,g,problem)}
  ${response(taskOwner(l,g),taskID(l,g,problem),g.summary?'Tự đánh giá':'Câu trả lời · Bài '+problem)}
  ${saveLabel()}<div class="spread wrapline">${problem>g.from?btn('workbook(cur,'+index+','+(problem-1)+')',icon('chevron-left',16)+' Trước','soft'):'<span></span>'}${next}</div>
- <hr>${link(lessonURL(l)+'/listen',icon('headphones',17)+' Bài nghe','back')}
+ <hr>${link(lessonURL(l)+'/listen',icon('headphones',17)+' Mở phần luyện nghe riêng','back')}
  ${g.kind&&!l.b&&Object.keys(g.audio).length?cahierLink(0,transcriptStarts[l.unit],'Tra lời thoại'):''}
  ${g.review||g.summary&&l.b?pageLink(l.b,l.b?158+Math.floor(l.unit/2):137+l.unit,'Tra đáp án cuối sách'):''}
  <p class="muted">Dấu chấm xanh cho biết bạn đã ghi câu trả lời. Bài trong sách do bạn tự đối chiếu. Trắc nghiệm và bài điền từ có chấm tự động.</p>

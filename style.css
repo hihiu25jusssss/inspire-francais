@@ -505,3 +505,44 @@ inspire-audio audio{display:block;height:44px;margin:9px 0 10px}
  .transport button,.transport select{padding:6px 7px;font-size:.76rem;flex:1 0 auto}
  .hearing,.more-work,.hear-list{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Keep audio within reach while reading the scan or writing an answer. */
+.track-play{width:100%;margin-bottom:9px}
+.track-play:disabled{opacity:.7}
+.work-player{
+ position:sticky;top:6px;z-index:2;display:grid;align-items:center;
+ grid-template-columns:auto minmax(0,1fr) minmax(280px,42%) auto;
+ gap:8px;padding:9px;margin:0 0 14px;
+ background:var(--card);border-color:var(--tint-line);box-shadow:var(--lift)
+}
+.work-player .track-head,.work-player .track-caption,.work-player .track-error:empty{display:none}
+.work-player .track-play,.work-player .track-picker,.work-player audio,.work-player .track-tools{
+ min-width:0;margin:0;height:42px;font-size:.83rem
+}
+.work-player .track-play{white-space:nowrap;padding:0 14px}
+.work-player .track-tools{width:42px;padding:0}
+.work-player .track-tools[aria-expanded=true]{color:white;background:var(--blue)}
+.work-player .track-options,.work-player .track-error{grid-column:1/-1}
+.work-player .track-options{overflow:auto;max-height:32dvh}
+.work-player:has(.track-options:not([hidden])){position:relative;top:0}
+.sheet{scroll-margin-top:84px}
+.numbers .number{gap:5px}
+.number:not(.chosen) svg{color:var(--link)}
+@media(min-width:981px){
+ .work-player + .sheet .sheet-book{top:84px}
+ .work-player + .sheet .sheet-scroll{max-height:calc(100dvh - 210px)}
+}
+@media(max-width:860px){
+ .work-player{grid-template-columns:auto minmax(0,1fr) auto;gap:6px;padding:7px}
+ .work-player audio{grid-row:2;grid-column:1/-1;height:36px}
+ .work-player .track-play,.work-player .track-picker,.work-player .track-tools{height:38px;font-size:.78rem}
+ .work-player .track-play{padding:0 10px}
+ .work-player .track-picker{padding:5px}
+ .work-player .track-tools{width:36px}
+ .sheet{scroll-margin-top:110px}
+}
+@media(max-height:430px){
+ .work-player{position:static}
+ .work-player + .sheet .sheet-book{position:static}
+ .sheet{scroll-margin-top:0}
+}

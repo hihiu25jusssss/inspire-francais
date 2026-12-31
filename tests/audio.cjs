@@ -29,9 +29,22 @@ for(const [k,bank] of Object.entries(audioBanks)){
 assert.equal(urls.size,533)
 for(const l of courses.flat()){
  const {groups,hear}=lessonData(l)
- for(const g of groups)for(let n=g.from;n<=g.to;n++)assert.ok(!/undefined|NaN/.test(workAudio(l,g,n)))
+ for(const g of groups)for(let n=g.from;n<=g.to;n++){
+  const html=workAudio(l,g,n),matches=exerciseTracks(l,g,n)
+  assert.match(html,/class="work-player"/)
+  assert.ok(!/undefined|NaN/.test(html))
+  const nums=html.match(/data-nums="([^"]+)"/)[1].split(',').map(Number)
+  const first=+html.match(/data-first="([0-9]+)"/)[1]
+  assert.ok(nums.includes(first))
+  if(matches.length)assert.equal(first,matches[0].n)
+  for(const t of matches)assert.ok(nums.includes(t.n))
+  if(g.kind&&g.audio[n])assert.equal(first,g.audio[n])
+ }
  for(const [i,q] of hear.entries())if(/^(Tự luyện|Video)/.test(q))assert.equal(forQuestion(l,i),'')
 }
+const saluer=courses[0][0],[livre,cahier]=lessonData(saluer).groups
+assert.match(workAudio(saluer,cahier,1),/data-matches="" data-book="1l".*data-first="2"/)
+assert.match(workAudio(saluer,livre,2),/data-matches="3,4".*data-first="3"/)
 assert.match(forQuestion(courses[0][0],1),/data-nums="3,4"/)
 assert.match(forQuestion(courses[0][3],1),/data-nums="20"/)
 assert.equal(audioBanks['2c'][82].path,'learn/A2-31/work/1/9')
