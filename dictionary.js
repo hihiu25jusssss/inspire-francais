@@ -2,8 +2,9 @@
 window.lexData=window.lexData||{}
 const lexIndexes={},lexLoads={},lexLang={fr:'Pháp',vi:'Việt'}
 const lexPOS={noun:'Danh từ',adj:'Tính từ',verb:'Động từ',adv:'Trạng từ',pron:'Đại từ',prep:'Giới từ',intj:'Thán từ',name:'Tên riêng',conj:'Liên từ',article:'Mạo từ',phrase:'Cụm từ',particle:'Trợ từ',num:'Số từ',classifier:'Loại từ',abbrev:'Viết tắt',det:'Từ hạn định',proverb:'Tục ngữ',onomatopoeia:'Từ tượng thanh',prefix:'Tiền tố',contraction:'Dạng rút gọn'}
-const cleanWord=t=>t.normalize('NFC').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim()
-const folded=t=>norm(cleanWord(t)).replace(/[-'‐‑]/g,' ').replace(/ +/g,' ').trim()
+const cleanWord=t=>/^[a-z]+$/.test(t)?t:t.normalize('NFC').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim()
+// Most entries are plain ASCII and need no accent handling.
+const folded=t=>/^[a-z ]+$/.test(t=cleanWord(t))?t:norm(t).replace(/[-'‐‑]/g,' ').replace(/ +/g,' ').trim()
 const withoutArticle=t=>cleanWord(t).replace(/^(?:(?:le|la|les|un|une|des|du|de la) |(?:l|d|j|m|t|s|n|qu)')/,'')
 const otherLang=d=>d==='fr'?'vi':'fr'
 const dictPath=(d,w='')=>'dictionary/'+d+'/'+encodeURIComponent(w)
@@ -13,7 +14,7 @@ function loadLexicon(d){
  if(lexData[d])return Promise.resolve()
  if(!lexLoads[d])lexLoads[d]=new Promise((resolve,reject)=>{
   const js=document.createElement('script')
-  js.src='lexicon/'+d+'.js'
+  js.src='lexicon/'+d+'.js?v=3'
   js.onload=()=>lexData[d]?resolve():reject()
   js.onerror=reject
   document.head.appendChild(js)
@@ -24,8 +25,12 @@ function makeIndex(d,source){
  const map=new Map(),fr=d==='fr'
  function item(word){
   const id=cleanWord(word)
-  if(!map.has(id))map.set(id,{word,id,key:folded(id),short:fr?folded(withoutArticle(word)):'',parts:[],top:[],samples:[],course:[]})
-  return map.get(id)
+  let el=map.get(id)
+  if(!el){
+   const key=folded(id),bare=fr?withoutArticle(id):''
+   map.set(id,el={word,id,key,short:bare===id?key:folded(bare),parts:[],top:[],samples:[],course:[]})
+  }
+  return el
  }
  for(const [a,b,af,bv] of basics){
   const el=item(fr?a:b)
@@ -123,7 +128,6 @@ function dictShelf(){
  const ids=Object.keys(st.dictionary).sort((a,b)=>st.dictionary[b]-st.dictionary[a])
  box.innerHTML=`<div class="spread"><h3>${icon('bookmark',17)} Từ đã lưu</h3><small>${ids.length}</small></div>`+
  (ids.length?'<div class="saved-list">'+ids.map(id=>link(dictPath(id.slice(0,2),id.slice(3)),`<span>${esc(id.slice(3))}</span><small>${id.startsWith('fr:')?'FR':'VI'}</small>`)).join('')+'</div>':'<p>Bấm biểu tượng đánh dấu bên cạnh từ để ôn lại ở đây.</p>')
- icons()
 }
 function dictBookmark(i,button){
  const w=lookupList[i],k=dictKey(lookupLang,w.word)
@@ -188,7 +192,6 @@ function drawEntries(start=0){
  const end=Math.min(start+5,lookupList.length)
  target.insertAdjacentHTML('beforeend',lookupList.slice(start,end).map((el,j)=>entryHTML(el,start+j,lookupLang)).join(''))
  if(end<lookupList.length)target.insertAdjacentHTML('beforeend',`<button class="soft" id="more-entries" onclick="drawEntries(${end})">Xem thêm ${icon('chevron-down',16)}</button>`)
- icons()
 }
 function lookupNow(push=false){
  const input=$('#query'),d=lookupLang,idx=lexIndexes[d]

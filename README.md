@@ -25,6 +25,6 @@ Dữ liệu học nằm trong trình duyệt theo địa chỉ web. Trước khi
 
 ## Triển khai
 
-Chọn **Settings → Pages → Deploy from a branch → main → / (root)**. Các đường dẫn tài nguyên đều tương đối. Dự án không yêu cầu cài gói hoặc biên dịch.
+Chọn **Settings → Pages → Deploy from a branch → main → / (root)**. Các đường dẫn tài nguyên đều tương đối. Dự án không yêu cầu cài gói hoặc biên dịch. Thư mục `thumbs` chứa bản thu nhỏ của các trang sách dùng làm ảnh xem trước. Khi thay ảnh trong `pages` hoặc `cahier`, hãy tạo lại bản thu nhỏ cùng tên.
 
 Bài học dựa trên giáo trình Inspire 1 và Inspire 2 của Hachette FLE. Bản quyền tài liệu và hình ảnh thuộc các chủ sở hữu tương ứng. Giấy phép của Lucide, Lora và Plus Jakarta Sans nằm trong thư mục assets.

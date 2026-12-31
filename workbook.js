@@ -97,7 +97,7 @@ function workbook(l,index=sourceIndex(l),num){
  ${g.review||g.summary&&l.b?pageLink(l.b,l.b?158+Math.floor(l.unit/2):137+l.unit,'Tra đáp án cuối sách'):''}
  <p class="muted">Dấu chấm xanh cho biết bạn đã ghi câu trả lời. Bài trong sách do bạn tự đối chiếu. Trắc nghiệm và bài điền từ có chấm tự động.</p>
  </div></div>`
- showPage(shownPage);refreshTask();icons()
+ showPage(shownPage);refreshTask()
  if(previous===shownPage)$('.sheet-scroll').scrollTo(left,top)
  if($('.sheet').getBoundingClientRect().top<0)$('.sheet').scrollIntoView({block:'start'})
  motion($('.work-answer'),'enter')
@@ -208,7 +208,7 @@ function annotate(e){
   if(index===undefined)pageMarks.push(m)
   saveMarks();dialog.close()
  }
- dialog.showModal();icons();$('#entry input').select()
+ dialog.showModal();$('#entry input').select()
 }
 function deleteMark(i){pageMarks.splice(i,1);saveMarks();dialog.close()}
 
@@ -268,7 +268,7 @@ function practiceIndex(level,u){
   if(st.responses[id]?.trim()||st.responses[id+'-guided']||marks.some(m=>m.id===id))answered++
  }
  const url=lessonURL(l),work=url+'/work/'
- return `<section class="card task-row">${link(work+'1',`<img src="${cahierPage(b,g.left)}" alt="${g.name} trang ${g.left}">`)}<div class="grow">
+ return `<section class="card task-row">${link(work+'1',`<img loading="lazy" src="${thumb(cahierPage(b,g.left))}" alt="${g.name} trang ${g.left}">`)}<div class="grow">
  <small>Leçon ${l.n} · ${l.vi}</small><h3>${l.name}</h3>
  <div class="flex wrapline">${link(work+'1',g.name+' · '+answered+'/'+g.to,'primary')}${link(work+'0','Livre · '+groups[0].to,'soft')}${link(url+'/listen',icon('headphones',16)+'Nghe','soft')}${link(url+'/study','Lý thuyết','back')}</div></div></section>`
  }).join('')}

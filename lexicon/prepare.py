@@ -42,6 +42,8 @@ def extract(lang, filename):
             parts.append(part)
         data.append([word,*parts])
     encoded=json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+    # Browsers parse a JSON string much faster than an equally large array literal.
+    encoded="JSON.parse('"+encoded.replace('\\','\\\\').replace("'","\\'")+"')"
     (folder / (lang+'.js')).write_text('// Wiktionary via Kaikki.org, CC BY-SA 4.0. See lexicon/README.md.\nwindow.lexData.'+lang+'='+encoded+';\n',encoding='utf8')
     print(lang,len(data),len(encoded))
 for lang, filename in zip(('fr','vi'),sys.argv[1:]):

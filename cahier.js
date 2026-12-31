@@ -58,7 +58,7 @@ function sourceScans(l){
  return `<section class="card pad preview-book"><div class="spread"><h3>${g.name} d’activités</h3>${link(lessonURL(l)+'/work','Làm ngay','soft')}</div>
  <div class="samples">${g.ends.map((last,i)=>{
  const p=g.left+i,first=(g.ends[i-1]||0)+1
- return link(lessonURL(l)+'/work/'+sourceIndex(l)+'/'+first,`<img loading="lazy" src="${cahierPage(l.b,p)}" alt="Cahier trang ${p}"><small>Bài ${first===last?last:first+'–'+last}</small>`)
+ return link(lessonURL(l)+'/work/'+sourceIndex(l)+'/'+first,`<img loading="lazy" src="${thumb(cahierPage(l.b,p))}" alt="Cahier trang ${p}"><small>Bài ${first===last?last:first+'–'+last}</small>`)
  }).join('')}</div></section>`.replace('Bilan d’activités','Bilan')
 }
 function listenLinks(l){
@@ -70,7 +70,7 @@ function listenLinks(l){
  }).join('')
 }
 function collection(){
- return '<h2>Cahiers d’activités</h2>'+courses.map((course,b)=>`<section class="card unithead"><img src="${cahierPage(b,1)}" class="book" alt=""><div><h2>Cahier ${b+1} · A${b+1}</h2><p>${b?'120 trang · Bản hiện có kết thúc ở Portfolio, chưa có đề DELF từ trang 121.':'128 trang · Gồm đề DELF và lời thoại.'}</p><div class="flex wrapline">${cahierLink(b,st.pages[b+2]||1,st.pages[b+2]?'Đọc tiếp · '+st.pages[b+2]:'Đọc sách')}${cahierLink(b,3,'Mục lục')}${cahierLink(b,b?116:108,'Portfolio')}${b?'':cahierLink(0,113,'DELF A1')+cahierLink(0,120,'Lời thoại')}</div></div></section>`).join('')
+ return '<h2>Cahiers d’activités</h2>'+courses.map((course,b)=>`<section class="card unithead"><img loading="lazy" src="${thumb(cahierPage(b,1))}" class="book" alt=""><div><h2>Cahier ${b+1} · A${b+1}</h2><p>${b?'120 trang · Bản hiện có kết thúc ở Portfolio, chưa có đề DELF từ trang 121.':'128 trang · Gồm đề DELF và lời thoại.'}</p><div class="flex wrapline">${cahierLink(b,st.pages[b+2]||1,st.pages[b+2]?'Đọc tiếp · '+st.pages[b+2]:'Đọc sách')}${cahierLink(b,3,'Mục lục')}${cahierLink(b,b?116:108,'Portfolio')}${b?'':cahierLink(0,113,'DELF A1')+cahierLink(0,120,'Lời thoại')}</div></div></section>`).join('')
 }
 
 const cahierHints={

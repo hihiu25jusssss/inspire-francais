@@ -1,6 +1,5 @@
 const $=s=>document.querySelector(s), main=$('main'), dialog=$('dialog'), all=courses.flat()
-const icon=(n,s=19)=>`<i data-lucide="${n}" width="${s}" height="${s}" stroke-width="1.9"></i>`
-const icons=()=>lucide.createIcons()
+const icon=(n,s=19)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-${n}">${iconShapes[n]||''}</svg>`
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d').replaceAll('œ','oe').replaceAll('’',"'").trim()
 const unitvi=[['Khám phá tiếng Pháp','Bắt đầu giao tiếp','Làm quen với nhau','Lên kế hoạch đi chơi','Cuộc sống hằng ngày','Chia sẻ trải nghiệm','Bày tỏ quan điểm','Học tập và việc làm'],['Tạo dựng mối quan hệ','Nói về bản thân','Phong cách sống','Dự định tương lai','Chia sẻ câu chuyện','Tham gia cộng đồng','Phản hồi và tranh luận','Du lịch và khám phá']]
@@ -136,7 +135,7 @@ function settings(){
  <p class="muted">Mỗi trình duyệt và địa chỉ web có vùng lưu riêng. Khi đổi máy hoặc chuyển sang GitHub Pages, hãy xuất tệp JSON ở web cũ rồi nhập ở web mới. Audio lưu riêng trên máy.</p>
  ${previousImport()?btn('undoImport()','Khôi phục dữ liệu trước lần nhập gần nhất','back'):''}
  <p id="import-status"  role="status"></p>`
- dialog.showModal();icons()
+ dialog.showModal()
 }
 function resize(){
  document.documentElement.style.fontSize=st.large?'18px':'16px'
@@ -185,7 +184,7 @@ function countImported(x){return Object.values(x.done).filter(Boolean).length}
 const link=(url,text,cls='')=>`<a class="${cls}" href="#${url}">${text}</a>`
 const btn=(action,text,cls='',label='')=>`<button type="button" onclick="${action}" class="${cls}" ${label?'aria-label="'+label+'" title="'+label+'"':''}>${text}</button>`
 const group=(b,u)=>courses[b].filter(l=>l.unit==u), count=ls=>ls.filter(l=>st.done[l.id]).length
-const img=(b,u)=>'img/u'+(Number(b)+1)+u+'.jpg'
+const img=(b,u)=>'img/u'+(Number(b)+1)+u+'.webp'
 const label=l=>`A${l.b+1} · Unité ${l.unit+1} · Leçon ${l.n}`
 const lessonURL=l=>'learn/'+l.id
 const prog=ls=>`<div class="bar"><div style="width:${100*count(ls)/ls.length}%"></div></div>`
@@ -211,10 +210,14 @@ function searchbox(placeholder,fn){return `<div class="search flex">${icon('sear
 function home(){
  main.innerHTML=hero()+searchbox('Tìm bài học, chủ đề hoặc từ vựng trong cả hai sách…','look')+'<div id="result"></div>';look('')
 }
+const lessonTexts=new Map()
+function lessonText(l){
+ if(!lessonTexts.has(l))lessonTexts.set(l,norm([label(l),titles[l.b][l.unit],unitvi[l.b][l.unit],l.name,l.vi,l.words.flat().join(' '),...lessonData(l).topics.map(t=>t.why),l.tip,l.tr].join(' ')))
+ return lessonTexts.get(l)
+}
 function look(q){
- let term=norm(q),found=all.filter(l=>norm([label(l),titles[l.b][l.unit],unitvi[l.b][l.unit],l.name,l.vi,l.words.flat().join(' '),...lessonData(l).topics.map(t=>t.why),l.tip,l.tr].join(' ')).includes(term))
+ let term=norm(q),found=term?all.filter(l=>lessonText(l).includes(term)):[]
  $('#result').innerHTML=term?`<h2>${found.length} bài học phù hợp</h2>`+list(found,true):catalog(0)+catalog(1)
- icons()
 }
 function list(ls,detail=false){
  return '<div class="list">'+ls.map(l=>link(lessonURL(l),`<span class="num ${st.done[l.id]?'ok':''}">${st.done[l.id]?icon('check'):l.n}</span><div class="grow"><small>${detail?label(l):'Leçon '+l.n}</small><h3>${l.name}</h3><p>${l.vi}</p></div>${st.scores[l.id]!=null?'<small>'+esc(st.scores[l.id])+'%</small>':''}${icon('chevron-right')}`,'row card')).join('')+'</div>'
@@ -241,10 +244,12 @@ function learn(l,tab,groupNo,taskNo){
 }
 function complete(){
  st.done[cur.id]=!st.done[cur.id];if(save())toast(st.done[cur.id]?'Bravo ! Đã lưu tiến độ.':'Đã bỏ dấu hoàn thành.')
- $('.foot button').innerHTML=icon(st.done[cur.id]?'circle-check':'circle')+(st.done[cur.id]?'Đã hoàn thành':'Đánh dấu hoàn thành');icons()
+ $('.foot button').innerHTML=icon(st.done[cur.id]?'circle-check':'circle')+(st.done[cur.id]?'Đã hoàn thành':'Đánh dấu hoàn thành')
 }
 function page(b,p){return 'pages/A'+(b+1)+'/'+p+'.webp'}
-function scans(l){return `<div class="scans">${[l.page,l.page+1].map(p=>link('read/'+l.b+'/'+p,`<img loading="lazy" alt="Mở trang PDF ${p}" src="${page(l.b,p)}"><small>PDF ${p} ${icon('zoom-in',16)}</small>`)).join('')}</div>`}
+// Small copies for previews. Regenerate one if its scanned page changes.
+const thumb=path=>'thumbs/'+path
+function scans(l){return `<div class="scans">${[l.page,l.page+1].map(p=>link('read/'+l.b+'/'+p,`<img loading="lazy" alt="Mở trang PDF ${p}" src="${thumb(page(l.b,p))}"><small>PDF ${p} ${icon('zoom-in',16)}</small>`)).join('')}</div>`}
 function note(l){return `<div class="card pad"><h3>${l.vi}</h3><p>Ghi câu tự đặt, đáp án trong sách hoặc nội dung nghe được. Tự lưu trên máy này.</p><textarea aria-label="Ghi chú" placeholder="Viết ở đây…" oninput="editNote('${l.id}',this.value)">${esc(st.notes[l.id])}</textarea><small role="status" class="save-status">${timeSaved()}</small></div>`}
 function notes(){
  let ls=all.filter(l=>st.notes[l.id]?.trim())
@@ -268,7 +273,7 @@ function vocabulary(){
 function filterWords(){
  let f=$('#filter').value,q=norm($('#query').value)
  selectedWords=words(all).filter(w=>(f==='all'||f===w.l.id||f==='b'+w.l.b||f==='known'&&st.known[w.id]||f==='new'&&!st.known[w.id]||f==='saved'&&st.saved[w.id])&&norm(w.fr+' '+w.vi).includes(q))
- $('#pane').innerHTML='<small>'+selectedWords.length+' mục</small>'+wordlist(selectedWords);icons()
+ $('#pane').innerHTML='<small>'+selectedWords.length+' mục</small>'+wordlist(selectedWords)
 }
 function startDeck(ws){
  if(!ws.length)return toast('Không có từ để ôn.')
@@ -284,7 +289,7 @@ function moveCard(d,known){
 function drawCard(){
  const w=deck[idx],l=w.l,wi=l.words.findIndex(pair=>pair[0]===w.fr)
  const visual=l.id==='A1-1'?'img/'+(wi>=5?'obj'+(wi-5):['saluer','soir','salut','bonjour','saluer'][wi])+'.jpg':img(l.b,l.unit)
- $('#pane').innerHTML=`<div class="card pad trainer"><div class="spread"><small>${label(l)} · ${idx+1}/${deck.length}</small>${star(w.id)}</div><button class="face" onclick="flipCard()"><img class="${wi>=5?'object':''}" src="${visual}" alt=""><h1>${flip?w.vi:w.fr}</h1><p>${flip?w.fr:'Chạm để xem nghĩa'}</p></button><div class="spread"><small>${st.known[w.id]?'Đã thuộc':'Đang học'}</small>${section==='cards'?link(lessonURL(l)+'/quiz','Luyện tập →','back'):btn('filterWords()','Về danh sách','back')}</div><div class="flex controls">${btn('moveCard(-1)',icon('arrow-left'),'round','Thẻ trước')}${btn('moveCard(1,false)','Ôn lại','soft')}${btn('moveCard(1,true)','Đã thuộc','primary')}${btn('moveCard(1)',icon('arrow-right'),'round','Thẻ sau')}</div></div>`;icons()
+ $('#pane').innerHTML=`<div class="card pad trainer"><div class="spread"><small>${label(l)} · ${idx+1}/${deck.length}</small>${star(w.id)}</div><button class="face" onclick="flipCard()"><img class="${wi>=5?'object':''}" src="${visual}" alt=""><h1>${flip?w.vi:w.fr}</h1><p>${flip?w.fr:'Chạm để xem nghĩa'}</p></button><div class="spread"><small>${st.known[w.id]?'Đã thuộc':'Đang học'}</small>${section==='cards'?link(lessonURL(l)+'/quiz','Luyện tập →','back'):btn('filterWords()','Về danh sách','back')}</div><div class="flex controls">${btn('moveCard(-1)',icon('arrow-left'),'round','Thẻ trước')}${btn('moveCard(1,false)','Ôn lại','soft')}${btn('moveCard(1,true)','Đã thuộc','primary')}${btn('moveCard(1)',icon('arrow-right'),'round','Thẻ sau')}</div></div>`
 }
 function flipCard(){
  flip=!flip
@@ -367,7 +372,7 @@ async function removeAudio(){
 const resources=[[[11,'Mục lục'],[114,'DELF A1'],[120,'Ngữ âm'],[124,'Ngữ pháp'],[134,'Chia động từ'],[138,'Đáp án']],[[11,'Mục lục'],[118,'DELF A2'],[126,'Ngữ pháp'],[138,'Chia động từ'],[142,'Ngữ âm'],[146,'Lời thoại'],[158,'Đáp án']]]
 function studentPage(b,p){return typeof images!=='undefined'?images[page(b,p)]:page(b,p)}
 function books(){
- main.innerHTML='<h1>Thư viện</h1><p>Đọc trọn bộ trang sách và tra cứu phụ lục theo số trang PDF.</p>'+courses.map((c,b)=>`<section class="card unithead"><img class="book" src="img/book${b+1}.jpg" alt=""><div><h2>Inspire ${b+1} · A${b+1}</h2><p>${b?163:146} trang</p><div class="flex wrapline">${link('read/'+b+'/'+(st.pages[b]||1),st.pages[b]?'Đọc tiếp · '+st.pages[b]:'Đọc sách','primary')}${resources[b].map(([p,t])=>pageLink(b,p,t)).join('')}</div></div></section>`).join('')
+ main.innerHTML='<h1>Thư viện</h1><p>Đọc trọn bộ trang sách và tra cứu phụ lục theo số trang PDF.</p>'+courses.map((c,b)=>`<section class="card unithead"><img class="book" src="img/book${b+1}.webp" alt=""><div><h2>Inspire ${b+1} · A${b+1}</h2><p>${b?163:146} trang</p><div class="flex wrapline">${link('read/'+b+'/'+(st.pages[b]||1),st.pages[b]?'Đọc tiếp · '+st.pages[b]:'Đọc sách','primary')}${resources[b].map(([p,t])=>pageLink(b,p,t)).join('')}</div></div></section>`).join('')
  main.insertAdjacentHTML("beforeend",collection())
 }
 let zoom=1
@@ -380,8 +385,10 @@ function reader(b,p,cahier=false){
  const go=n=>(cahier?'cahier/':'read/')+b+'/'+n
  main.innerHTML=`<div class="readbar flex">${btn("if(history.state?.book)history.back();else location.hash='books'",icon('arrow-left'),'round','Quay lại')}<b>${cahier?'Cahier':'Inspire'} ${b+1}</b><div class="grow"></div>${p>1?btn('jump('+(p-1)+')',icon('chevron-left'),'round','Trang trước'):''}<input type="number" aria-label="Trang PDF" value="${p}" min="1" max="${max}" onchange="jump(+this.value)"> / ${max} ${p<max?btn('jump('+(p+1)+')',icon('chevron-right'),'round','Trang sau'):''}${btn('scale(-0.25)',icon('zoom-out'),'round','Thu nhỏ')}${btn('scale(0.25)',icon('zoom-in'),'round','Phóng to')}</div><div class="paper"><img src="${cahier?cahierPage(b,p):studentPage(b,p)}" alt="Inspire ${b+1} trang PDF ${p}"></div>`
  if(!history.state?.book&&history.length>1)history.replaceState({book:true},'')
- window.jump=n=>{if(n>0&&n<=max&&Number.isInteger(n)){history.replaceState({book:true},'','#'+go(n));reader(b,n,cahier);icons();window.scrollTo(0,0)}}
+ window.jump=n=>{if(n>0&&n<=max&&Number.isInteger(n)){history.replaceState({book:true},'','#'+go(n));reader(b,n,cahier);window.scrollTo(0,0)}}
  scale(0)
+ // Fetch the following page while this one is being read.
+ if(p<max&&!navigator.connection?.saveData){const im=$('.paper img');im.onload=()=>{new Image().src=cahier?cahierPage(b,p+1):studentPage(b,p+1)}}
 }
 function scale(d){zoom=Math.max(0.75,Math.min(3,zoom+d));$('.paper img').style.width=zoom*100+'%'}
 function render(){
@@ -404,7 +411,6 @@ function render(){
  else if(part==='read'||part==='cahier')reader(+a,+b,part==='cahier')
  else home()
  }catch(err){console.error(err);home()}
- icons()
  updateStatus()
  motion(lastTab&&$('#pane')||main,'enter')
 }
