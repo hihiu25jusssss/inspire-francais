@@ -17,7 +17,13 @@ Dữ liệu được tải theo chiều tra khi mở từ điển. Từ đã lư
 - Mục **Nghe** có đề kể cả khi chưa có tệp. Tự chọn audio trên thiết bị. Trình duyệt lưu một tệp mỗi bài Livre và một tệp mỗi piste Cahier trong IndexedDB.
 - Bài điền từ, trắc nghiệm và một số bài đầu A1 có chấm tự động. Với các bài còn lại, tự đối chiếu theo sách và lời thoại nếu có. Thư viện có đủ các trang đã nhận. Bản Cahier A2 dừng ở trang 120, thiếu phần DELF từ trang 121. Một số trang trong bản quét có sẵn nét viết.
 - Web ghi nhớ bài học, thẻ từ, câu đã trả lời và trang đang đọc. Chọn **Đánh dấu hoàn thành** khi đã học xong bài.
-- Vào **Cài đặt** để phóng to chữ, giảm chuyển động hoặc xuất bản sao JSON. Web cũng tôn trọng cài đặt giảm chuyển động của hệ điều hành.
+- Vào **Cài đặt** để chọn giao diện sáng hoặc tối, phóng to chữ, giảm chuyển động hoặc xuất bản sao JSON. Web cũng tôn trọng cài đặt giảm chuyển động của hệ điều hành.
+
+## Cài thành ứng dụng
+
+Trên Chromebook hoặc máy tính, mở web bằng Chrome rồi bấm **Cài ứng dụng** ở cuối menu, hoặc biểu tượng cài đặt trong thanh địa chỉ. Bài học, thẻ từ và trắc nghiệm mở được khi mất mạng. Trong **Cài đặt → Ứng dụng** có thể tải trọn sách về máy (khoảng 40 MB mỗi trình độ).
+
+Phím tắt: `/` tìm kiếm. Thẻ từ: `Space` lật, `←` `→` chuyển, `1` ôn lại, `2` đã thuộc, hoặc kéo thẻ sang trái, phải. Trắc nghiệm: `1` đến `3` chọn đáp án, `Enter` sang câu.
 
 ## Chuyển tiến độ
 
@@ -25,7 +31,7 @@ Dữ liệu học nằm trong trình duyệt theo địa chỉ web. Trước khi
 
 ## Triển khai
 
-Chọn **Settings → Pages → Deploy from a branch → main → / (root)**. Các đường dẫn tài nguyên đều tương đối. Dự án không yêu cầu cài gói hoặc biên dịch.
+Chọn **Settings → Pages → Deploy from a branch → main → / (root)**. Các đường dẫn tài nguyên đều tương đối. Dự án không yêu cầu cài gói hoặc biên dịch. Thư mục `thumbs` chứa bản thu nhỏ của các trang sách dùng làm ảnh xem trước. Khi thay ảnh trong `pages` hoặc `cahier`, hãy tạo lại bản thu nhỏ cùng tên. `sw.js` luôn lấy mã mới nhất khi có mạng nên không cần đánh số phiên bản. Riêng ảnh, phông và từ điển được giữ trên máy người học: khi thay nội dung, hãy đổi tên tệp hoặc tăng số `?v=`.
 
 Bài học dựa trên giáo trình Inspire 1 và Inspire 2 của Hachette FLE. Bản quyền tài liệu và hình ảnh thuộc các chủ sở hữu tương ứng. Giấy phép của Lucide, Lora và Plus Jakarta Sans nằm trong thư mục assets.
 

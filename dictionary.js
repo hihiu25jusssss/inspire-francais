@@ -2,18 +2,20 @@
 window.lexData=window.lexData||{}
 const lexIndexes={},lexLoads={},lexLang={fr:'Pháp',vi:'Việt'}
 const lexPOS={noun:'Danh từ',adj:'Tính từ',verb:'Động từ',adv:'Trạng từ',pron:'Đại từ',prep:'Giới từ',intj:'Thán từ',name:'Tên riêng',conj:'Liên từ',article:'Mạo từ',phrase:'Cụm từ',particle:'Trợ từ',num:'Số từ',classifier:'Loại từ',abbrev:'Viết tắt',det:'Từ hạn định',proverb:'Tục ngữ',onomatopoeia:'Từ tượng thanh',prefix:'Tiền tố',contraction:'Dạng rút gọn'}
-const cleanWord=t=>t.normalize('NFC').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim()
-const folded=t=>norm(cleanWord(t)).replace(/[-'‐‑]/g,' ').replace(/ +/g,' ').trim()
+const cleanWord=t=>/^[a-z]+$/.test(t)?t:t.normalize('NFC').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim()
+// Most entries are plain ASCII and need no accent handling.
+const folded=t=>/^[a-z ]+$/.test(t=cleanWord(t))?t:norm(t).replace(/[-'‐‑]/g,' ').replace(/ +/g,' ').trim()
 const withoutArticle=t=>cleanWord(t).replace(/^(?:(?:le|la|les|un|une|des|du|de la) |(?:l|d|j|m|t|s|n|qu)')/,'')
 const otherLang=d=>d==='fr'?'vi':'fr'
 const dictPath=(d,w='')=>'dictionary/'+d+'/'+encodeURIComponent(w)
 const dictKey=(d,w)=>d+':'+w
 let lookupLang='fr',lookupTimer,lookupList=[],lookupVersion=0
+const lexiconURL=d=>'lexicon/'+d+'.js?v=3'
 function loadLexicon(d){
  if(lexData[d])return Promise.resolve()
  if(!lexLoads[d])lexLoads[d]=new Promise((resolve,reject)=>{
   const js=document.createElement('script')
-  js.src='lexicon/'+d+'.js'
+  js.src=lexiconURL(d)
   js.onload=()=>lexData[d]?resolve():reject()
   js.onerror=reject
   document.head.appendChild(js)
@@ -24,12 +26,16 @@ function makeIndex(d,source){
  const map=new Map(),fr=d==='fr'
  function item(word){
   const id=cleanWord(word)
-  if(!map.has(id))map.set(id,{word,id,key:folded(id),short:fr?folded(withoutArticle(word)):'',parts:[],top:[],samples:[],course:[]})
-  return map.get(id)
+  let el=map.get(id)
+  if(!el){
+   const key=folded(id),bare=fr?withoutArticle(id):''
+   map.set(id,el={word,id,key,short:bare===id?key:folded(bare),parts:[],top:[],samples:[],course:[]})
+  }
+  return el
  }
  for(const [a,b,af,bv] of basics){
   const el=item(fr?a:b)
-  el.top.push(fr?b:a)
+  if(!el.top.includes(fr?b:a))el.top.push(fr?b:a)
   if(af)el.samples.push(fr?[af,bv]:[bv,af])
  }
  for(const w of words(all)){
@@ -42,22 +48,67 @@ function makeIndex(d,source){
   if(el.word!==word&&!el.parts.length)el.alternate=word
   el.parts.push(...parts)
  }
- return {map,rows:Array.from(map.values())}
+ const rows=Array.from(map.values()),plainVerbs=new Map()
+ for(const el of rows)if(fr&&(el.parts.some(p=>p[0]==='verb')||el.top.length)&&/(?:er|ir|re|oir)$/.test(el.id)){
+  el.verb=true
+  const k=folded(el.id)
+  plainVerbs.set(k,[...(plainVerbs.get(k)||[]),el.id])
+ }
+ return {map,rows,plainVerbs}
+}
+const erEnds=['erions','eriez','eraient','erais','erait','erons','erez','eront','erai','eras','era','aient','èrent','ions','iez','ais','ait','ant','ées','ons','ent','ée','és','ez','es','ai','as','é','e','a']
+const irEnds=['issaient','issions','issiez','issais','issait','issons','issent','issant','irions','iriez','iraient','irais','irait','irons','irez','iront','issez','isses','isse','irai','iras','ira','ies','is','it','ie','i']
+const reEnds=['rions','riez','raient','rais','rait','rons','rez','ront','rai','ras','ra','aient','ions','iez','ais','ait','ant','ons','ent','ues','ez','ue','us','es','u','s','e','']
+const uireEnds=['saient','sions','siez','sais','sait','sant','sons','sent','sez','tes','ts','te','s','t']
+// Possible dictionary forms of an inflected French word. Callers keep only those present in the index.
+function baseForms(q){
+ const verbs=[],words=[]
+ const cut=(ends,add,then=x=>[x])=>{for(const e of ends)if(q.endsWith(e)&&q.length-e.length>1)verbs.push(...then(q.slice(0,q.length-e.length)).map(s=>s+add))}
+ cut(erEnds,'er',s=>[s,s.replace(/ge$/,'g'),s.replace(/ç$/,'c'),s.replace(/i$/,'y'),s.replace(/([lt])\1$/,'$1'),s.replace(/è([^aeiouyé]{1,2})$/,'é$1'),s.replace(/è([^aeiouyé]{1,2})$/,'e$1')])
+ cut(irEnds,'ir');cut(reEnds,'re')
+ cut(uireEnds,'re',s=>s.endsWith('ui')?[s]:[])
+ for(const s of new Set([q,q.replace(/[sx]$/,'')])){
+  if(s!==q)words.push(s,s.replace(/au$/,'al'))
+  for(const [end,to] of [['euse','eux'],['euse','eur'],['trice','teur'],['ive','if'],['enne','en'],['onne','on'],['ère','er'],['lle','l'],['tte','t'],['e','']])if(s.endsWith(end)&&s.length-end.length>1)words.push(s.slice(0,-end.length)+to)
+ }
+ return {verbs,words}
+}
+// Maps each likely base entry to whether it should come before words differing only by accents.
+function rootEntries(q,index){
+ const out=new Map(),add=(w,sure,plain=false)=>{const id=cleanWord(w),el=index.map.get(id);if(el&&id!==q)out.set(id,out.get(id)||sure||!plain&&!!el.top.length)}
+ const isVerb=w=>index.map.get(cleanWord(w))?.verb
+ const irregular=t=>{
+  if(Object.hasOwn(forms,t))return add(forms[t],true)
+  for(let i=1;i<=t.length-3;i++){
+   const tail=t.slice(i)
+   if(Object.hasOwn(forms,tail)&&isVerb(t.slice(0,i)+forms[tail]))return add(t.slice(0,i)+forms[tail],true)
+  }
+ }
+ irregular(q)
+ const {verbs,words}=baseForms(q)
+ verbs.filter(isVerb).forEach(v=>add(v))
+ // Singular forms may lead; masculine guesses such as « ete » → « et » must not.
+ for(const w of words){add(w,false,w!==q.replace(/[sx]$/,''));irregular(w)}
+ if(!out.size){
+  const plain=folded(q)
+  if(Object.hasOwn(formsPlain,plain)){const id=cleanWord(formsPlain[plain]);if(index.map.has(id))out.set(id,false)}
+  for(const v of baseForms(plain).verbs)for(const id of index.plainVerbs.get(v)||[])add(id)
+ }
+ return out
 }
 function matchEntries(index,d,text){
  const exact=cleanWord(text).replace(/[.,!?…]+$/,'').trim(),key=folded(exact)
  if(!key)return []
- const base=d==='fr'?withoutArticle(exact):exact
- const roots=new Set([folded(base)])
- if(d==='fr'){
-  if(base.length>3&&/[sx]$/.test(base))roots.add(folded(base.slice(0,-1)))
- }
+ // Drop the subject in questions such as « avez-vous » or « va-t-il ».
+ const base=d==='fr'?withoutArticle(exact).replace(/-(?:t-)?(?:je|tu|il|elle|on|nous|vous|ils|elles|ce|y|en|moi|toi|le|la|les|lui|leur)$/,''):exact
+ const baseKey=folded(base),roots=d==='fr'?rootEntries(base,index):new Map()
  const scored=[]
  for(const el of index.rows){
   let rank
   if(el.id===exact)rank=d==='vi'&&key===exact&&!el.top.length?1:0
+  else if(roots.has(el.id))rank=roots.get(el.id)?.5:1.5
   else if(el.key===key)rank=1
-  else if(roots.has(el.key))rank=2
+  else if(el.key===baseKey)rank=el.id===base?.4:2
   else if(el.short===key)rank=3
   else if(el.key.startsWith(key))rank=4
   else if(el.short.startsWith(key))rank=5
@@ -87,7 +138,6 @@ function dictShelf(){
  const ids=Object.keys(st.dictionary).sort((a,b)=>st.dictionary[b]-st.dictionary[a])
  box.innerHTML=`<div class="spread"><h3>${icon('bookmark',17)} Từ đã lưu</h3><small>${ids.length}</small></div>`+
  (ids.length?'<div class="saved-list">'+ids.map(id=>link(dictPath(id.slice(0,2),id.slice(3)),`<span>${esc(id.slice(3))}</span><small>${id.startsWith('fr:')?'FR':'VI'}</small>`)).join('')+'</div>':'<p>Bấm biểu tượng đánh dấu bên cạnh từ để ôn lại ở đây.</p>')
- icons()
 }
 function dictBookmark(i,button){
  const w=lookupList[i],k=dictKey(lookupLang,w.word)
@@ -96,6 +146,7 @@ function dictBookmark(i,button){
  save()
  const marked=!!st.dictionary[k]
  button.classList.toggle('marked',marked)
+ if(marked)motion(button.firstChild,'pop')
  button.setAttribute('aria-pressed',marked)
  button.title=marked?'Bỏ lưu':'Lưu từ'
  button.setAttribute('aria-label',button.title)
@@ -140,8 +191,8 @@ function entryHTML(el,i,d){
  ${fr?btn('sayFrench('+i+')',icon('volume-2',19),'round','Nghe phát âm tiếng Pháp'):''}
  <button type="button" class="star ${saved?'marked':''}" onclick="dictBookmark(${i},this)" aria-label="${saved?'Bỏ lưu':'Lưu từ'}" title="${saved?'Bỏ lưu':'Lưu từ'}" aria-pressed="${saved}">${icon('bookmark')}</button></div>
  ${ipa||gender?`<div class="lex-meta">${ipa?'/'+esc(ipa)+'/ ':''}${gender?(ipa?' · ':'')+(gender==='m'?'Danh từ giống đực':'Danh từ giống cái'):''}</div>`:''}
- ${baseMeaning?link(dictPath('fr',base.word),esc(base.word)+' · '+esc(baseMeaning)+icon('arrow-up-right',15),'back'):''}
  ${el.top.length?`<div class="translation flex wrapline" lang="${dest}">${el.top.map(t=>link(dictPath(dest,t),esc(t)+icon('arrow-up-right',14))).join('')}</div>`:''}
+ ${baseMeaning?link(dictPath('fr',base.word),esc(base.word)+' · '+esc(baseMeaning)+icon('arrow-up-right',15),'back'):''}
  ${examplesHTML(el.samples)}
  ${el.timeHint?'<p class="v-note">Gợi ý theo từ chỉ thời gian. Chọn lại thì nếu ngữ cảnh khác.</p>':''}
  ${i===0&&!el.top.length&&el.parts.length&&(el.match||(fr&&verbSpec(el.word))||(!fr&&vietnameseVerbs(el).length))?'<p class="v-meaning">'+esc((el.parts.find(a=>a[0]==='verb')||el.parts[0])[3][0])+'</p>':''}
@@ -157,13 +208,12 @@ function drawEntries(start=0){
  const end=Math.min(start+5,lookupList.length)
  target.insertAdjacentHTML('beforeend',lookupList.slice(start,end).map((el,j)=>entryHTML(el,start+j,lookupLang)).join(''))
  if(end<lookupList.length)target.insertAdjacentHTML('beforeend',`<button class="soft" id="more-entries" onclick="drawEntries(${end})">Xem thêm ${icon('chevron-down',16)}</button>`)
- icons()
 }
 function lookupNow(push=false){
  const input=$('#query'),d=lookupLang,idx=lexIndexes[d]
  if(!input||!$('#lookup-results'))return
  const q=input.value.trim()
- if(push)history.replaceState(null,'','#'+dictPath(d,q))
+ if(push)setURL('#'+dictPath(d,q))
  if(!idx)return
  const sample=d==='fr'?'bonjour':'xin chào'
  lookupList=matchEntries(idx,d,q||sample)
@@ -203,6 +253,7 @@ async function dictionary(dir,raw){
  dictShelf();renderRecent()
  const verbsReady=loadLexicon('verbs').catch(()=>null)
  if(!lexIndexes[d]||!lexData[d]){
+  $('#lookup-results').innerHTML='<div class="card pad ghost"><i></i><i></i><i></i></div>'
   try{
    await loadLexicon(d)
    if(!lexIndexes[d]||lexIndexes[d].partial)lexIndexes[d]=makeIndex(d,lexData[d])
@@ -262,7 +313,7 @@ async function quickDefinition(d,text){
  flush()
  const token=++popRequest
  dialog.innerHTML=`<div class="spread"><h3>Tra nhanh</h3>${btn('dialog.close()',icon('x'),'round','Đóng')}</div><div id="pop-dict">Đang tra…</div>`
- dialog.showModal();icons()
+ dialog.showModal()
  await Promise.allSettled([loadLexicon(d),loadLexicon('verbs')])
  if(!dialog.open||!$('#pop-dict')||token!==popRequest)return
  if(!lexIndexes[d]||lexIndexes[d].partial)lexIndexes[d]={...makeIndex(d,lexData[d]||[]),partial:!lexData[d]}
@@ -279,7 +330,6 @@ async function quickDefinition(d,text){
   ${sample?'<div class="examples"><b>'+esc(sample[0])+'</b><span>'+esc(sample[1])+'</span></div>':''}`
  }else popup.textContent='Chưa tìm thấy mục từ khớp.'
  popup.insertAdjacentHTML('beforeend',link(dictPath(d,text),'Mở từ điển '+icon('arrow-right',15),'back'))
- icons()
 }
 document.addEventListener('click',e=>{
  const a=e.target.closest('a.quick-lookup')

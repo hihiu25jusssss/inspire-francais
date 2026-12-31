@@ -186,7 +186,7 @@ function verbPanel(el,i,d,open){
  el.verbs=verbs
  const v=verbs[0]
  return `<details class="conjugator" data-entry="${i}" ${open?'open':''} ontoggle="if(this.open&&!this.querySelector('.vt-body').childElementCount) showTable(this)">
- <summary>${icon('calendar-days',16)} Chia động từ <span lang="fr">${esc(v.name)}</span>${icon('chevron-down',16)}</summary>
+ <summary>${icon('book-open',16)} Chia động từ <span lang="fr">${esc(v.name)}</span>${icon('chevron-down',16)}</summary>
  <div class="vt-body"></div></details>`
 }
 function showTable(box,action=''){
@@ -230,10 +230,9 @@ function showTable(box,action=''){
  ${spec.ref?'<p class="v-note">Khi đại từ phản thân là tân ngữ gián tiếp, hãy kiểm tra lại hòa hợp theo cả câu.</p>':''}
  <div class="v-example"><small>Ví dụ cho ${info[0]}</small><button lang="fr" class="read-example" onclick="readFrench(this.querySelector('b').textContent)"><b>${esc(exampleFr)}</b>${icon('volume-2',15)}</button><span>${esc(exampleVi)}</span></div>
  ${gerund?`<small>Participe présent · <b lang="fr">${esc(spec.ref?reflex(2,gerund):gerund)}</b> &nbsp; Gérondif · <b lang="fr">en ${esc(spec.ref?reflex(2,gerund):gerund)}</b></small>`:''}
- <div class="v-actions">${btn('trainVerb(this.closest(\'details\'))',icon('pencil',15)+' Luyện chia','soft')}${link(dictPath('fr',word),'Tra '+esc(word)+icon('arrow-up-right',15),'back')}</div>
+ <div class="v-actions">${btn('trainVerb(this.closest(\'details\'))',icon('pencil-line',15)+' Luyện chia','soft')}${link(dictPath('fr',word),'Tra '+esc(word)+icon('arrow-up-right',15),'back')}</div>
  <div class="v-drill"></div>`
  box.verbQuiz={rows,current,word}
- icons()
  if(action)find(action==='verb'?'.v-verb':action==='gender'?'.v-female':action==='aux'?'.v-aux':'.v-time')?.focus({preventScroll:true})
 }
 function trainVerb(box){
