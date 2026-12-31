@@ -12,7 +12,7 @@ function response(l,name,title,placeholder='Ghi từng ý a, b, c… trên một
 }
 function field(l,name,hint,example){
  const id=answerID(l,name)
- return `<input class="blank" type="text" lang="fr" autocomplete="off" spellcheck="false" aria-label="${hint}" placeholder="…" value="${esc(st.responses[id])}" oninput="writeResponse('${id}',this.value);this.closest('.mini').querySelector('output').textContent=''" style="width:${Math.min(15,Math.max(6,example.length+3))}ch">`
+ return `<input class="blank" type="text" lang="fr" autocomplete="off" spellcheck="false" aria-label="${hint}" placeholder="…" value="${esc(st.responses[id])}" onkeydown="if(event.key==='Enter'&&!event.isComposing)verify(${name.slice(4)})" oninput="writeResponse('${id}',this.value);this.closest('.mini').querySelector('output').textContent=''" style="width:${Math.min(15,Math.max(6,example.length+3))}ch">`
 }
 function compareText(t){
  return t.trim().toLowerCase().normalize('NFC').replaceAll('’',"'").replace(/\s+/g,' ').replace(/[.?!]+$/,'').trim()
@@ -31,20 +31,65 @@ function verify(n,hint=false){
  }
 }
 const saveLabel=()=>`<small role="status" class="save-status">${timeSaved()}</small>`
+const theorySizes=[90,100,115,130,150]
+let theoryPercent=100
+try{
+ const preferred=Number(localStorage.getItem('inspire-theory-size'))
+ if(theorySizes.includes(preferred))theoryPercent=preferred
+}catch{}
+function changeTheorySize(step){
+ const current=theorySizes.indexOf(theoryPercent)
+ if(step!==undefined)theoryPercent=step?theorySizes[current+step]||theoryPercent:100
+ const wrap=$('.lesson-theory')
+ wrap.style.setProperty('--reading-size',theoryPercent*.01125+'rem')
+ wrap.dataset.large=theoryPercent>=130
+ wrap.querySelector('.size-reset span').textContent=theoryPercent+'%'
+ wrap.querySelector('.size-down').disabled=theoryPercent===theorySizes[0]
+ wrap.querySelector('.size-up').disabled=theoryPercent===theorySizes.at(-1)
+ if(step!==undefined)try{localStorage.setItem('inspire-theory-size',theoryPercent)}catch{}
+}
+function theoryBar(){
+ return `<div class="reading-bar spread">
+ <div class="flex"><h2>Lý thuyết</h2>
+ ${[0,1].map(n=>btn("$('#mini"+n+"').scrollIntoView({block:'start'})",'0'+(n+1),'topic-jump','Đến mục '+(n+1))).join('')}</div>
+ <div class="flex reading-size" role="group" aria-label="Cỡ chữ lý thuyết">
+ ${btn('changeTheorySize(-1)','A−','size-down','Giảm cỡ chữ')}
+ ${btn('changeTheorySize(0)','<span aria-live="polite">'+theoryPercent+'%</span>','size-reset','Đặt lại cỡ chữ')}
+ ${btn('changeTheorySize(1)','A+','size-up','Tăng cỡ chữ')}</div></div>`
+}
+function emphasize(text){
+ return esc(text).replace(/\[([^\]]+)\]/g,'<strong>$1</strong>')
+}
 function mini(l,t,i){
- return `<article class="card pad mini" id="mini${i}"><div class="tag">ĐIỂM NGÔN NGỮ 0${i+1}</div>
- <p class="concept">${t.why}</p><div class="drill"><b>Điền từ còn thiếu</b>
+ const points=t.why.split(/\. (?=\p{Lu})/u).map((s,n,a)=>n===a.length-1?s:s+'.')
+ const rules=points.map(p=>`<li>${emphasize(p)}</li>`).join('')
+ const examples=t.examples.map(({text,translation})=>`<div class="worked-line"><div class="spread">
+ <p lang="fr">${emphasize(text)}</p>
+ ${btn("readFrench(this.previousElementSibling.textContent)",icon('volume-2',20),'round','Nghe câu ví dụ')}
+ </div><p>${esc(translation)}</p></div>`).join('')
+ return `<article class="card mini" id="mini${i}" aria-labelledby="topic${i}">
+ <h3 id="topic${i}"><span>0${i+1}</span>${esc(t.title)}</h3>
+ <div class="explained">
+ <div><h4>${icon('lightbulb')} Cách dùng</h4><ul>${rules}</ul></div>
+ <div class="worked"><h4>${icon('book-open')} Ví dụ</h4>${examples}</div>
+ </div>
+ <div class="drill"><div class="spread wrapline"><h4>${icon('pencil-line')} Điền từ còn thiếu</h4>${saveLabel()}</div>
  <p lang="fr" class="line">${t.before}${field(l,'mini'+i,'Câu '+(i+1),t.answer)}${t.after}</p>
- <p>${t.vi}</p><div class="flex wrapline">${btn('verify('+i+')','Kiểm tra','primary')}${btn('verify('+i+',true)','Xem mẫu','soft')}</div><output aria-live="polite"></output></div></article>`
+ <div class="spread wrapline"><p>${t.vi}</p><div class="flex wrapline">${btn('verify('+i+')','Kiểm tra','primary')}${btn('verify('+i+',true)','Xem mẫu','soft')}</div></div>
+ <output aria-live="polite"></output></div></article>`
 }
 function study(l){
- const {topics,groups,hear}=lessonData(l),url=lessonURL(l)
+ const {topics,hear}=lessonData(l),url=lessonURL(l)
  let example=l.prompt.replace('___','<strong>'+l.opts[0]+'</strong>').replace('’ ','’')
- $('#pane').innerHTML=`${sourceIntro(l)}<div class="cols"><section class="card pad"><div class="tag">MẪU CÂU</div><h2 class="fr" lang="fr">${example}</h2><p>${l.tr}</p><div class="tip">${icon('lightbulb')}<span>${l.tip}</span></div></section><section class="card pad"><div class="spread"><h3>Trang sách gốc</h3>${pageLink(l.b,l.page,'Đọc')}</div>${scans(l)}</section></div>
- <div class="spread wrapline"><h2>Hiểu và thực hành</h2>${saveLabel()}</div><div class="cols lesson-theory">${topics.map((t,i)=>mini(l,t,i)).join('')}</div>
+ $('#pane').innerHTML=`<div class="lesson-theory">
+ ${theoryBar()}${topics.map((t,i)=>mini(l,t,i)).join('')}
+ <div class="cols study-summary"><section class="card pad"><div class="tag">MẪU CÂU</div><h2 class="fr" lang="fr">${example}</h2><p>${l.tr}</p><div class="tip">${icon('lightbulb')}<span>${l.tip}</span></div></section><section class="card pad"><div class="spread"><h3>Trang sách gốc</h3>${pageLink(l.b,l.page,'Đọc')}</div>${scans(l)}</section></div>
+ </div>
+ ${sourceIntro(l)}
  ${sourceScans(l)}<div class="cols more-work"><section class="card pad"><div class="tag">NÓI VÀ VIẾT</div><p class="concept">${challenges[all.indexOf(l)]}</p>${response(l,'produce','Bài làm của bạn','Viết câu trả lời hoặc dàn ý bằng tiếng Pháp…')}${saveLabel()}</section>
  <section class="card pad"><div class="tag">LUYỆN NGHE</div><p class="concept">${hear[0]}</p>${listeningFigure(l,0)}${forQuestion(l,0)}${response(l,'audio0','Kết quả nghe','Ghi từ khóa và câu trả lời…')}${link(url+'/listen',icon('headphones')+' Mở bài nghe'+(hear.length>1?' ('+hear.length+')':''),'back')}</section></div>
  <div class="spread wrapline"><h2>Từ vựng · ${l.words.length}</h2>${link(url+'/cards','Học thẻ từ '+icon('arrow-right',17),'back')}</div>${wordlist(words([l]))}<div class="center wrapline">${link(url+'/work','Bài tập sách '+icon('arrow-right',17),'primary')}${link(url+'/quiz','Trắc nghiệm','soft')}</div>`
+ changeTheorySize()
 }
 let sheetIndex,problem,shownPage,magnification
 const taskID=(l,g,num)=>g.kind?g.kind+g.left+'-'+num:g.summary?'unit'+l.unit:g.review?'drill'+l.unit+'-'+num:'item'+num
@@ -379,7 +424,7 @@ function practiceIndex(level,u){
  const url=lessonURL(l),work=url+'/work/'
  return `<section class="card task-row">${link(work+'1',`<img loading="lazy" src="${thumb(cahierPage(b,g.left))}" alt="${g.name} trang ${g.left}">`)}<div class="grow">
  <small>Leçon ${l.n} · ${l.vi}</small><h3>${l.name}</h3>
- <div class="flex wrapline">${link(work+'1',g.name+' · '+answered+'/'+g.to,'primary')}${link(work+'0','Livre · '+groups[0].to,'soft')}${link(url+'/listen',icon('headphones',16)+'Nghe','soft')}${link(url+'/study','Lý thuyết','back')}</div></div></section>`
+ <div class="flex wrapline">${link(work+'1',g.name+' · '+answered+'/'+g.to,'primary')}${link(work+'0','Livre · '+groups[0].to,'soft')}${link(url+'/listen',icon('headphones',16)+'Nghe','soft')}${link(url+'/study',icon('book-open',16)+'Lý thuyết','soft')}</div></div></section>`
  }).join('')}
  <p>Số bên cạnh Cahier và Bilan cho biết bạn đã ghi câu trả lời cho bao nhiêu bài. Bilan ôn chung cả chương.</p>
  <div class="spread">${unit?link('practice/'+b+'/'+(unit-1),'← Unité '+unit,'soft'):'<span></span>'}${unit<7?link('practice/'+b+'/'+(unit+1),'Unité '+(unit+2)+' →','soft'):''}</div>`

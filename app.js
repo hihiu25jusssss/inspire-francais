@@ -269,7 +269,7 @@ function home(){
 }
 const lessonTexts=new Map()
 function lessonText(l){
- if(!lessonTexts.has(l))lessonTexts.set(l,norm([label(l),titles[l.b][l.unit],unitvi[l.b][l.unit],l.name,l.vi,l.words.flat().join(' '),...lessonData(l).topics.map(t=>t.why),l.tip,l.tr].join(' ')))
+ if(!lessonTexts.has(l))lessonTexts.set(l,norm([label(l),titles[l.b][l.unit],unitvi[l.b][l.unit],l.name,l.vi,l.words.flat().join(' '),...lessonData(l).topics.flatMap(t=>[t.title,t.why,...t.examples.flatMap(e=>[e.text,e.translation])].map(s=>s.replace(/[\[\]]/g,''))),l.tip,l.tr].join(' ')))
  return lessonTexts.get(l)
 }
 function look(q){
@@ -286,7 +286,7 @@ function unit(b,u){
 }
 const pageLink=(b,p,t)=>link('read/'+b+'/'+p,icon('book-open',16)+t,'soft')
 let cur,section,idx=0,flip=false,deck=[],quiz=[],step,miss,locked,session=''
-const tabs=[['study','book-open','Bài học'],['work','book-check','Bài tập'],['listen','headphones','Nghe'],['cards','layers','Thẻ từ'],['quiz','list-checks','Trắc nghiệm'],['note','pencil-line','Ghi chú']]
+const tabs=[['study','book-open','Lý thuyết'],['work','book-check','Bài tập'],['listen','headphones','Nghe'],['cards','layers','Thẻ từ'],['quiz','list-checks','Trắc nghiệm'],['note','pencil-line','Ghi chú']]
 function learn(l,tab,groupNo,taskNo){
  cur=l;section=validTab(tab)?tab:'study'
  if(st.last!==l.id||st.tab!==section){st.last=l.id;st.tab=section;save()}
