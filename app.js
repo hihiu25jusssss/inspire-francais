@@ -204,7 +204,7 @@ function catalog(b){
  const book=courses[b]
  return `<section class="catalog"><div class="spread"><h2>Inspire ${b+1} <span class="level l${b}">A${b+1}</span></h2><span class="sub">${count(book)}/${book.length} bài hoàn thành</span></div><div class="grid">${titles[b].map((t,u)=>{
  const ls=group(b,u)
- return link('unit/'+b+'/'+u,`<img src="${img(b,u)}" alt=""><div class="grow"><div class="spread"><small class="tag">Unité ${u+1}</small><small>${count(ls)}/${ls.length} bài</small></div><h3>${t}</h3><p>${unitvi[b][u]}</p>${prog(ls)}</div>`,'unit card')
+ return link('unit/'+b+'/'+u,`<img loading="lazy" src="${img(b,u)}" alt=""><div class="grow"><div class="spread"><small class="tag">Unité ${u+1}</small><small>${count(ls)}/${ls.length} bài</small></div><h3>${t}</h3><p>${unitvi[b][u]}</p>${prog(ls)}</div>`,'unit card')
  }).join('')}</div></section>`
 }
 function searchbox(placeholder,fn){return `<div class="search flex">${icon('search',21)}<input id="query" type="search" oninput="${fn}(this.value)" placeholder="${placeholder}" aria-label="${placeholder}"><kbd>/</kbd></div>`}
@@ -231,7 +231,7 @@ function learn(l,tab,groupNo,taskNo){
  cur=l;section=validTab(tab)?tab:'study'
  if(st.last!==l.id||st.tab!==section){st.last=l.id;st.tab=section;save()}
  const url=lessonURL(l)
- main.innerHTML=back('unit/'+l.b+'/'+l.unit,'Unité '+(l.unit+1)+' · '+titles[l.b][l.unit])+`<div class="spread wrapline"><div><small>${label(l)}</small><h1>${l.name}</h1><p>${l.vi}</p></div>${pageLink(l.b,l.page,'Mở sách')}</div><div class="tabs">${tabs.map(([id,ic,name])=>link(url+'/'+id,icon(ic,17)+name,tab==id?'active':'')).join('')}</div><div id="pane"></div><div class="spread foot wrapline">${btn('complete()',icon(st.done[l.id]?'circle-check':'circle')+(st.done[l.id]?'Đã hoàn thành':'Đánh dấu hoàn thành'),'soft')} ${all[all.indexOf(l)+1]?link(lessonURL(all[all.indexOf(l)+1]),'Bài kế tiếp '+icon('arrow-right',17),'back'):link('home','Về tổng quan','back')}</div>`
+ main.innerHTML=back('unit/'+l.b+'/'+l.unit,'Unité '+(l.unit+1)+' · '+titles[l.b][l.unit])+`<div class="spread wrapline"><div><small>${label(l)}</small><h1>${l.name}</h1><p>${l.vi}</p></div>${pageLink(l.b,l.page,'Mở sách')}</div><div class="tabs">${tabs.map(([id,ic,name])=>link(url+'/'+id,icon(ic,17)+name,section===id?'active':'')).join('')}</div><div id="pane"></div><div class="spread foot wrapline">${btn('complete()',icon(st.done[l.id]?'circle-check':'circle')+(st.done[l.id]?'Đã hoàn thành':'Đánh dấu hoàn thành'),'soft')} ${all[all.indexOf(l)+1]?link(lessonURL(all[all.indexOf(l)+1]),'Bài kế tiếp '+icon('arrow-right',17),'back'):link('home','Về tổng quan','back')}</div>`
  if(tab==='work')workbook(l,groupNo,taskNo)
  else if(tab==='cards')startDeck(words([l]))
  else if(tab==='quiz')startQuiz(l,null,true)
@@ -244,7 +244,7 @@ function complete(){
  $('.foot button').innerHTML=icon(st.done[cur.id]?'circle-check':'circle')+(st.done[cur.id]?'Đã hoàn thành':'Đánh dấu hoàn thành');icons()
 }
 function page(b,p){return 'pages/A'+(b+1)+'/'+p+'.webp'}
-function scans(l){return `<div class="scans">${[l.page,l.page+1].map(p=>link('read/'+l.b+'/'+p,`<img alt="Mở trang PDF ${p}" src="${page(l.b,p)}"><small>PDF ${p} ${icon('zoom-in',16)}</small>`)).join('')}</div>`}
+function scans(l){return `<div class="scans">${[l.page,l.page+1].map(p=>link('read/'+l.b+'/'+p,`<img loading="lazy" alt="Mở trang PDF ${p}" src="${page(l.b,p)}"><small>PDF ${p} ${icon('zoom-in',16)}</small>`)).join('')}</div>`}
 function note(l){return `<div class="card pad"><h3>${l.vi}</h3><p>Ghi câu tự đặt, đáp án trong sách hoặc nội dung nghe được. Tự lưu trên máy này.</p><textarea aria-label="Ghi chú" placeholder="Viết ở đây…" oninput="editNote('${l.id}',this.value)">${esc(st.notes[l.id])}</textarea><small role="status" class="save-status">${timeSaved()}</small></div>`}
 function notes(){
  let ls=all.filter(l=>st.notes[l.id]?.trim())
@@ -392,7 +392,7 @@ function render(){
  if(soundURL)URL.revokeObjectURL(soundURL)
  section='';resize();window.scrollTo(0,0);dialog.close()
  let [part='home',a,b,g,q]=location.hash.slice(1).split('/')
- header(part==='learn'&&b==='work'?'practice':nav.some(n=>n[0]==part)?part:'home')
+ header(part==='learn'&&b==='work'?'practice':['read','cahier'].includes(part)?'books':nav.some(n=>n[0]==part)?part:'home')
  try{
  if(part==='learn')learn(all.find(l=>l.id===a),b||'study',g===undefined?undefined:+g,q===undefined?undefined:+q)
  else if(part==='unit')unit(+a,+b)

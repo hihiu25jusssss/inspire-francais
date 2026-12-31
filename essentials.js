@@ -202,34 +202,176 @@ lune|mặt trăng
 mer|biển
 pluie|mưa
 musique|âm nhạc
-voyage|du lịch`.split('\n').map(line=>line.split('|'))
+voyage|du lịch
+mon|của tôi|Mon frère habite à Lyon.|Anh trai tôi sống ở Lyon.
+ma|của tôi|Ma sœur est étudiante.|Chị gái tôi là sinh viên.
+mes|của tôi (số nhiều)
+ton|của bạn|C’est ton livre ?|Đây là sách của bạn à?
+ta|của bạn
+tes|của bạn (số nhiều)
+son|của anh ấy, của cô ấy
+son|âm thanh
+sa|của anh ấy, của cô ấy
+ses|của anh ấy, của cô ấy (số nhiều)
+notre|của chúng tôi
+nos|của chúng tôi (số nhiều)
+votre|của các bạn, của ông, của bà|Quelle est votre adresse ?|Địa chỉ của ông là gì?
+vos|của các bạn, của ông, của bà (số nhiều)
+leur|của họ
+leur|cho họ
+leurs|của họ (số nhiều)
+le mien|cái của tôi (giống đực)
+la mienne|cái của tôi (giống cái)
+ce|này, đó (giống đực)
+cet|này, đó (trước nguyên âm hoặc h câm)|Cet hôtel est cher.|Khách sạn này đắt.
+cette|này, đó (giống cái)|Cette robe est belle.|Chiếc váy này đẹp.
+ces|những … này
+ça|cái đó
+celui|cái, người (giống đực)
+celle|cái, người (giống cái)
+ceux|những cái, những người (giống đực)
+celles|những cái, những người (giống cái)
+dont|mà (thay cho de + danh từ)|Le livre dont je parle est ici.|Cuốn sách mà tôi nói tới ở đây.
+lequel|cái nào (giống đực)
+laquelle|cái nào (giống cái)
+te|bạn (bổ ngữ)
+se|mình (đại từ phản thân)
+lui|cho anh ấy, cho cô ấy|Je lui téléphone.|Tôi gọi điện cho anh ấy.
+lui|anh ấy (dạng nhấn mạnh)
+au|ở, đến (à + le)|Je vais au cinéma.|Tôi đi xem phim.
+aux|ở, đến (à + les)
+tout|tất cả
+tout|mọi thứ
+toute|toàn bộ (giống cái)
+tous|tất cả (giống đực số nhiều)
+toutes|tất cả (giống cái số nhiều)
+quelques|một vài
+même|cùng, giống nhau
+même|thậm chí
+est-ce que|có phải … không (dùng để đặt câu hỏi)|Est-ce que tu viens ?|Bạn có đến không?
+donc|vì vậy
+car|bởi vì
+comme|như
+six|sáu
+sept|bảy
+seize|mười sáu
+cent|một trăm
+demi|một nửa
+demie|rưỡi|Il est deux heures et demie.|Bây giờ là hai giờ rưỡi.
+mars|tháng ba
+matin|buổi sáng
+après-midi|buổi chiều
+rouge|màu đỏ
+vert|màu xanh lá cây
+rose|màu hồng
+rose|hoa hồng
+madame|bà
+madame|cô
+monsieur|ông
+monsieur|ngài
+mademoiselle|cô
+sœur|chị gái
+sœur|em gái
+cousine|chị em họ
+parents|bố mẹ
+grands-parents|ông bà
+gens|mọi người
+main|bàn tay
+pied|bàn chân
+dent|răng
+table|cái bàn
+toilettes|nhà vệ sinh
+étage|tầng
+tomate|cà chua
+banane|chuối
+citron|chanh
+fruit|trái cây
+bœuf|thịt bò
+œuf|trứng
+petit-déjeuner|bữa sáng
+euro|đồng euro
+plage|bãi biển
+droite|bên phải|Tournez à droite.|Hãy rẽ phải.
+lieu|nơi
+étoile|ngôi sao
+guerre|chiến tranh
+courriel|thư điện tử
+internet|mạng internet
+site|trang web
+formulaire|mẫu đơn|Remplissez ce formulaire.|Hãy điền vào mẫu đơn này.
+plan|bản đồ
+plan|kế hoạch
+pause|giờ nghỉ
+coup|cú đánh
+hasard|sự tình cờ
+par hasard|tình cờ
+gentil|tốt bụng
+gentille|tốt bụng
+vieux|già, cũ
+court|ngắn
+maternel|thuộc về mẹ
+plaire|làm hài lòng|Ce film me plaît.|Tôi thích bộ phim này.
+falloir|cần phải|Il faut partir.|Phải đi thôi.
+pleuvoir|mưa|Il pleut.|Trời đang mưa.
+Italie|nước Ý
+Espagne|nước Tây Ban Nha
+Angleterre|nước Anh
+Belgique|nước Bỉ
+Sénégal|nước Senegal
+Rome|Roma`.split('\n').map(line=>line.split('|'))
 const genders={
- m:'château ami père enfant homme garçon nom chat chien poisson riz pain lait café thé restaurant livre cahier stylo étudiant professeur exercice dictionnaire mot travail ordinateur téléphone vélo train hôtel argent jour temps amour bonheur soleil voyage français vietnamien anglais',
- f:'amie famille mère femme fille pomme eau maison école classe leçon voiture gare ville rue heure fleur lune mer pluie musique'
+ m:'château ami père enfant homme garçon nom chat chien poisson riz pain lait café thé restaurant livre cahier stylo étudiant professeur exercice dictionnaire mot travail ordinateur téléphone vélo train hôtel argent jour temps amour bonheur soleil voyage français vietnamien anglais matin étage citron fruit bœuf œuf petit-déjeuner euro pied lieu courriel site formulaire plan coup hasard',
+ f:'amie famille mère femme fille pomme eau maison école classe leçon voiture gare ville rue heure fleur lune mer pluie musique sœur cousine main dent table tomate banane plage étoile guerre pause'
 }
-const forms={}
-for(const row of `être suis es est sommes êtes sont étais était étaient été serai sera serais serait
-avoir ai as a avons avez ont avais avait avaient eu aurai aura
-faire fais fait faisons faites font
-aller vais vas va allons allez vont allé allée
-venir viens vient venons venez viennent venu
-vouloir veux veut voulons voulez veulent voudrais voudriez
-pouvoir peux peut pouvons pouvez peuvent pourrais pourrait
-devoir dois doit devons devez doivent
-savoir sais sait savons savez savent
-prendre prends prend prenons prenez prennent pris
-comprendre comprends comprend comprenons comprenez comprennent compris
-apprendre apprends apprend apprenons apprenez apprennent appris
-lire lis lit lisons lisez lisent lu
-écrire écris écrit écrivons écrivez écrivent
-boire bois boit buvons buvez boivent bu
-voir vois voit voyons voyez voient vu
-dire dis dit disons dites disent
-partir pars part partons partez partent parti
-dormir dors dort dormons dormez dorment dormi
-s’appeler appelle appelles appelons appelez appellent appelé`.split('\n')){
- const [verb,...variants]=row.split(' ')
- for(const variant of variants)forms[variant]=verb
+const forms={},formsPlain={}
+// verb | present | participles and subjunctive | imperfect stem | future stem. The first verb keeps a shared form.
+for(const row of `être|suis es est sommes êtes sont|été étant sois soit soyons soyez soient fut furent|ét|ser
+avoir|ai as a avons avez ont|eu eue ayant aie aies ait ayons ayez aient eut eurent|av|aur
+faire|fais fait faisons faites font|faite faits fasse fasses fassions fassiez fassent fit firent|fais|fer
+aller|vais vas va allons allez vont|allé allée allés allées aille ailles aillent|all|ir
+venir|viens vient venons venez viennent|venu venue venus venues vienne viennes vint vinrent|ven|viendr
+tenir|tiens tient tenons tenez tiennent|tenu tenue tenus tenues tienne tiennes tint tinrent|ten|tiendr
+vouloir|veux veut voulons voulez veulent|voulu voulue veuille veuillez|voul|voudr
+pouvoir|peux peut pouvons pouvez peuvent|pu puisse puisses puissions puissiez puissent|pouv|pourr
+devoir|dois doit devons devez doivent|dû due doive doives|dev|devr
+savoir|sais sait savons savez savent|su sue sache saches sachez sachent|sav|saur
+prendre|prends prend prenons prenez prennent|pris prise prises prenne prennes prit|pren|prendr
+mettre|mets met mettons mettez mettent|mis mise mises mette mettes mit|mett|mettr
+lire|lis lit lisons lisez lisent|lu lue lus lues lise lises|lis|lir
+écrire|écris écrit écrivons écrivez écrivent|écrite écrits écrites écrive écrives|écriv|écrir
+boire|bois boit buvons buvez boivent|bu bue bus boive boives|buv|boir
+voir|vois voit voyons voyez voient|vu vue vus vues voie voies|voy|verr
+croire|crois croit croyons croyez croient|cru crue croie croies|croy|croir
+dire|dis dit disons dites disent|dite dits dise dises|dis|dir
+partir|pars part partons partez partent|parti partie partis parties parte partes|part|partir
+sortir|sors sort sortons sortez sortent|sorti sortie sortis sorties sorte sortes|sort|sortir
+dormir|dors dort dormons dormez dorment|dormi dorme dormes|dorm|dormir
+servir|sers sert servons servez servent|servi servie servis serve serves|serv|servir
+sentir|sens sent sentons sentez sentent|senti sentie sentis sente sentes|sent|sentir
+ouvrir|ouvre ouvres ouvrons ouvrez ouvrent|ouvert ouverte ouverts ouvertes|ouvr|ouvrir
+offrir|offre offres offrons offrez offrent|offert offerte offerts offertes|offr|offrir
+connaître|connais connaît connaissons connaissez connaissent|connu connue connus connues connaisse|connaiss|connaîtr
+paraître|parais paraît paraissons paraissez paraissent|paru parue paraisse|paraiss|paraîtr
+vivre|vis vit vivons vivez vivent|vécu vive vives|viv|vivr
+suivre|suis suit suivons suivez suivent|suivi suivie suivis suive|suiv|suivr
+recevoir|reçois reçoit recevons recevez reçoivent|reçu reçue reçus reçoive|recev|recevr
+courir|cours court courons courez courent|couru coure|cour|courr
+mourir|meurs meurt mourons mourez meurent|mort morte morts mortes meure|mour|mourr
+naître|nais naît naissons naissez naissent|né née nés nées naisse|naiss|naîtr
+rire|ris rit rions riez rient|ri rie|ri|rir
+plaire|plais plaît plaisons plaisez plaisent|plu plaise|plais|plair
+falloir|faut|fallu faille|fall|faudr
+pleuvoir|pleut|pleuve|pleuv|pleuvr
+valoir|vaux vaut valons valez valent|valu vaille|val|vaudr
+envoyer|envoie envoies envoient|envoyé envoyée|envoy|enverr
+s’appeler|appelle appelles appelons appelez appellent|appelé appelée|appel|appeller`.split('\n')){
+ const [verb,present,others,past,future]=row.split('|')
+ const list=[...present.split(' '),...others.split(' '),...['ais','ait','ions','iez','aient'].flatMap(e=>[past+e,future+e]),...['ai','as','a','ons','ez','ont'].map(e=>future+e)]
+ for(const variant of list){
+  if(!Object.hasOwn(forms,variant))forms[variant]=verb
+  const plain=variant.normalize('NFD').replace(/\p{M}/gu,'')
+  if(!Object.hasOwn(formsPlain,plain))formsPlain[plain]=verb
+ }
 }
 
 const phonetics={

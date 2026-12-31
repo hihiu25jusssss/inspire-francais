@@ -48,7 +48,7 @@ nav a:hover,.tabs a:hover,.round:hover,button.star:hover{background:#f2f5fd}
 .stamp svg+svg{position:absolute;left:35%;top:50%;transform:translate(-50%,-50%);width:17%}
 .search{background:white;border:1px solid #e0e5ed;border-radius:15px;min-height:55px;margin:22px 0 32px;padding:0 17px;gap:12px;color:#7e8ba2;box-shadow:0 2px 4px #20305003}
 .search input{width:100%;min-width:0;background:none;border:0;padding:10px 0;color:var(--ink);outline:none;font-size:.92rem}
-.search input::placeholder{color:#818da2}
+.search input{text-overflow:ellipsis}.search input::placeholder{color:#818da2}
 .search:focus-within{border-color:#83a8ff;box-shadow:0 0 0 3px #dee9ff}
 kbd{font:600 .8rem inherit;border:1px solid var(--line);background:#f7f8fb;padding:2px 8px;border-radius:6px}
 .catalog{margin:31px 0 40px}.catalog .spread h2{margin:0;display:flex;align-items:center;gap:11px;font-size:1.42rem}
@@ -235,7 +235,7 @@ html.reduce *,html.reduce *::before,html.reduce *::after{animation:none!importan
 /* Dictionnaire */
 .quick-lookup{display:inline}
 .quick-lookup:hover,.quick-lookup:focus-visible{color:var(--blue);text-decoration:underline}
-.lex-search{background:linear-gradient(110deg,#e8f1ff,#f4f8ff);border-color:#dce7fa}
+.lex-search{margin-top:16px;background:linear-gradient(110deg,#e8f1ff,#f4f8ff);border-color:#dce7fa}
 .lex-search .spread{margin:0}
 .lex-search .soft{background:white}
 .lex-search .search{margin:17px 0 14px;padding-right:8px;min-height:61px}
