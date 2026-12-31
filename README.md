@@ -28,3 +28,10 @@ Dữ liệu học nằm trong trình duyệt theo địa chỉ web. Trước khi
 Chọn **Settings → Pages → Deploy from a branch → main → / (root)**. Các đường dẫn tài nguyên đều tương đối. Dự án không yêu cầu cài gói hoặc biên dịch.
 
 Bài học dựa trên giáo trình Inspire 1 và Inspire 2 của Hachette FLE. Bản quyền tài liệu và hình ảnh thuộc các chủ sở hữu tương ứng. Giấy phép của Lucide, Lora và Plus Jakarta Sans nằm trong thư mục assets.
+
+### Tra và luyện chia động từ
+
+- Thử [ăn](https://hihiu25jusssss.github.io/inspire-francais/#dictionary/vi/%C4%83n), [mangeons](https://hihiu25jusssss.github.io/inspire-francais/#dictionary/fr/mangeons) hoặc [elles sont allées](https://hihiu25jusssss.github.io/inspire-francais/#dictionary/fr/elles%20sont%20all%C3%A9es). Bảng hỗ trợ 7.802 động từ và tối đa 18 mục thì, thức và cấu trúc thường dùng. Chọn ngôi nữ và đổi trợ động từ khi có lựa chọn. Dùng **Luyện chia** để điền đáp án và tự kiểm tra.
+- Khi tra từ tiếng Việt có nhiều nghĩa, chọn động từ Pháp theo ngữ cảnh. Các cụm như “đã ăn” hay “sắp ăn” chỉ gợi ý thì cho cụm có sẵn trong từ điển. Đây là công cụ tra từ và mẫu chia. Để chọn thì trong câu đầy đủ cần xét thêm ngữ cảnh.
+- Trong bài học, bấm từ ở danh sách từ vựng hoặc chọn chữ trong ví dụ để tra nhanh. Lịch sử mười lượt tra gần nhất chỉ lưu trên trình duyệt, có thể xóa riêng và không nằm trong bản sao tiến độ.
+- Kiểm tra dữ liệu bằng `node tests/conjugation.cjs`. Xem [nguồn Lefff, giấy phép và giới hạn](lexicon/README.md#chia-động-từ).

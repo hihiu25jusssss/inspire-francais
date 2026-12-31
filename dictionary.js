@@ -44,25 +44,12 @@ function makeIndex(d,source){
  }
  return {map,rows:Array.from(map.values())}
 }
-function verbRoot(q,index){
- if(Object.hasOwn(forms,q))return forms[q]
- for(const suffix of ['aient','ions','ons','ent','ez','es','ais','ait','ées','ée','és','é','e']){
-  if(!q.endsWith(suffix))continue
-  let stem=q.slice(0,-suffix.length)
-  if(suffix==='ons')stem=stem.replace(/ge$/,'g').replace(/ç$/,'c')
-  const v=stem+'er'
-  if(index.map.get(v)?.parts.some(p=>p[0]==='verb')||basics.some(b=>b[0]===v))return v
- }
- return ''
-}
 function matchEntries(index,d,text){
  const exact=cleanWord(text).replace(/[.,!?…]+$/,'').trim(),key=folded(exact)
  if(!key)return []
  const base=d==='fr'?withoutArticle(exact):exact
  const roots=new Set([folded(base)])
  if(d==='fr'){
-  const v=verbRoot(base,index)
-  if(v)roots.add(folded(v))
   if(base.length>3&&/[sx]$/.test(base))roots.add(folded(base.slice(0,-1)))
  }
  const scored=[]
@@ -80,7 +67,16 @@ function matchEntries(index,d,text){
   scored.push([rank,el])
  }
  scored.sort(([x,a],[y,b])=>x-y||Number(!!b.top.length)-Number(!!a.top.length)||a.word.length-b.word.length||a.word.localeCompare(b.word,d))
- return scored.map(p=>p[1])
+ const entries=scored.map(p=>p[1])
+ if(d==='vi'&&lexData.verbs&&!index.map.has(exact)){
+  const time=exact.match(/^(đã|đang|sắp|vừa|sẽ) (.+)$/)
+  const el=time&&index.map.get(time[2])
+  if(el&&vietnameseVerbs(el).length){
+   const tense={'đã':'PC','đang':'P','sắp':'FP','vừa':'R','sẽ':'F'}[time[1]]
+   return [{...el,timeHint:tense},...entries.filter(w=>w!==el)]
+  }
+ }
+ return withVerbs(entries,index,d,text)
 }
 function dictChips(d,list){
  return list.map(w=>link(dictPath(d,w),esc(w),'dict-chip')).join('')
@@ -106,9 +102,11 @@ function dictBookmark(i,button){
  dictShelf()
 }
 function sayFrench(i){
- const w=lookupList[i]
+ readFrench(lookupList[i].word)
+}
+function readFrench(text){
  if(!('speechSynthesis' in window))return toast('Trình duyệt chưa hỗ trợ đọc thành tiếng.')
- const line=new SpeechSynthesisUtterance(w.word)
+ const line=new SpeechSynthesisUtterance(text)
  line.lang='fr-FR';line.rate=.88
  const voices=speechSynthesis.getVoices()
  const voice=voices.find(v=>v.lang.startsWith('fr')&&v.localService)||voices.find(v=>v.lang.startsWith('fr'))
@@ -145,8 +143,10 @@ function entryHTML(el,i,d){
  ${baseMeaning?link(dictPath('fr',base.word),esc(base.word)+' · '+esc(baseMeaning)+icon('arrow-up-right',15),'back'):''}
  ${el.top.length?`<div class="translation flex wrapline" lang="${dest}">${el.top.map(t=>link(dictPath(dest,t),esc(t)+icon('arrow-up-right',14))).join('')}</div>`:''}
  ${examplesHTML(el.samples)}
- ${parts?`<details ${baseMeaning?link(dictPath('fr',base.word),esc(base.word)+' · '+esc(baseMeaning)+icon('arrow-up-right',15),'back'):''}
- ${el.top.length?'':'open'}><summary>Nghĩa từ Wiktionary</summary>${parts}${examplesHTML(examples)}
+ ${el.timeHint?'<p class="v-note">Gợi ý theo từ chỉ thời gian. Chọn lại thì nếu ngữ cảnh khác.</p>':''}
+ ${i===0&&!el.top.length&&el.parts.length&&(el.match||(fr&&verbSpec(el.word))||(!fr&&vietnameseVerbs(el).length))?'<p class="v-meaning">'+esc((el.parts.find(a=>a[0]==='verb')||el.parts[0])[3][0])+'</p>':''}
+ ${verbPanel(el,i,d,i===0)}
+ ${parts?`<details ${el.top.length?'':'open'}><summary>Nghĩa từ Wiktionary</summary>${parts}${examplesHTML(examples)}
  <a href="${esc(source)}" target="_blank" rel="noopener noreferrer" class="lex-source">Mục từ gốc ${icon('external-link',13)}</a></details>`:''}
  ${el.course.map(w=>link(lessonURL(w.l),icon('book-open',15)+label(w.l)+' · '+esc(w.l.name),'back')).join('')}
  </article>`
@@ -167,11 +167,13 @@ function lookupNow(push=false){
  if(!idx)return
  const sample=d==='fr'?'bonjour':'xin chào'
  lookupList=matchEntries(idx,d,q||sample)
+ if(push&&q&&lookupList.length&&(lookupList[0].match||lookupList[0].key===folded(q)))rememberLookup(d,q)
  if(!q)lookupList=lookupList.slice(0,1)
  $('#lex-count').textContent=idx.rows.length.toLocaleString('vi-VN')+' mục từ'
  $('#lookup-status').textContent=!q?'Tra thử':lookupList.length?lookupList.length.toLocaleString('vi-VN')+' kết quả':'Chưa tìm thấy từ này'
  $('#lookup-results').innerHTML=lookupList.length?'':empty('Thử bỏ mạo từ, dùng động từ nguyên mẫu hoặc đổi chiều tra cứu.')
- const alt=lookupList.slice(1,7).filter(w=>w.key.startsWith(folded(q))||w.short===folded(q)).map(w=>w.word)
+ const alt=lookupList.length?lookupList.slice(1,7).filter(w=>w.match||w.key.startsWith(folded(q))||w.short===folded(q)).map(w=>w.word):spellingHints(idx,q)
+ if(!lookupList.length&&alt.length)$('#lookup-status').textContent='Có phải bạn muốn tra…?'
  $('#lookup-suggest').innerHTML=q&&alt.length?dictChips(d,alt):''
  drawEntries()
 }
@@ -195,10 +197,11 @@ async function dictionary(dir,raw){
  </div><small id="lex-count">Đang tải từ điển…</small></div>
  <form class="search flex" onsubmit="event.preventDefault();clearTimeout(lookupTimer);lookupNow(true)">
  ${icon('search',20)}<input id="query" type="search" autocomplete="off" maxlength="100" lang="${d}" value="${esc(query)}" placeholder="${fr?'Nhập từ tiếng Pháp…':'Nhập từ tiếng Việt…'}" aria-label="Tra từ tiếng ${lexLang[d]}" oninput="queueLookup()" spellcheck="false"><button class="primary" type="submit">Tra từ</button></form>
- <div class="lex-tips flex wrapline"><small>Có thể gõ không dấu</small>${dictChips(d,fr?['école','manger','maison','merci']:['trường học','cảm ơn','gia đình','hạnh phúc'])}</div></div>
+ <div class="lex-tips flex wrapline"><small>Có thể gõ không dấu</small>${dictChips(d,fr?['manger','je suis','j’ai mangé','se lever']:['ăn','học','đi','cảm ơn'])}</div></div>
  <div class="lex-layout"><section><div class="spread"><h3 id="lookup-status" role="status"></h3><button type="button" class="soft jump-saved" onclick="$('#shelf').scrollIntoView()">${icon('bookmark',15)}Đã lưu</button></div><div class="flex wrapline" id="lookup-suggest"></div><div id="lookup-results"></div></section>
- <aside><div class="card pad" id="shelf"></div><p class="lex-credit">Nghĩa và ví dụ từ <a href="https://vi.wiktionary.org/" target="_blank" rel="noopener">Wiktionary tiếng Việt</a> và <a href="https://fr.wiktionary.org/" target="_blank" rel="noopener">Wiktionnaire</a> qua <a href="https://kaikki.org/" target="_blank" rel="noopener">Kaikki.org</a>. Dữ liệu đã rút gọn theo <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, kèm từ vựng Inspire.</p></aside></div>`
- dictShelf()
+ <aside><div class="card pad" id="shelf"></div><div id="lex-recent" class="card pad"></div><p class="lex-credit">Bảng chia từ <a href="https://github.com/hihiu25jusssss/inspire-francais/tree/main/lexicon" target="_blank" rel="noopener">Lefff · LGPL-LR</a>. Nghĩa và ví dụ từ <a href="https://vi.wiktionary.org/" target="_blank" rel="noopener">Wiktionary tiếng Việt</a> và <a href="https://fr.wiktionary.org/" target="_blank" rel="noopener">Wiktionnaire</a> qua <a href="https://kaikki.org/" target="_blank" rel="noopener">Kaikki.org</a>. Dữ liệu đã rút gọn theo <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, kèm từ vựng Inspire.</p></aside></div>`
+ dictShelf();renderRecent()
+ const verbsReady=loadLexicon('verbs').catch(()=>null)
  if(!lexIndexes[d]||!lexData[d]){
   try{
    await loadLexicon(d)
@@ -207,7 +210,100 @@ async function dictionary(dir,raw){
    lexIndexes[d]={...makeIndex(d,[]),partial:true}
   }
  }
+ await verbsReady
  if(version!==lookupVersion||!$('#lookup-results'))return
  lookupNow()
+ if(query&&lookupList.length&&(lookupList[0].match||lookupList[0].key===folded(query)))rememberLookup(d,query)
+ if(!lexData.verbs)$('#lex-count').insertAdjacentHTML('afterend','<small>Chưa tải được bảng chia. <button class="back" onclick="render()">Thử lại</button></small>')
  if(lexIndexes[d].partial)$('#lex-count').insertAdjacentHTML('afterend','<small>Đang dùng từ cơ bản. <button class="back" onclick="render()">Thử tải lại</button></small>')
 }
+
+// Recent searches remain local. Keep this separate from learning progress.
+const recentKey='inspire-lookups-v1'
+function recentWords(){
+ try{
+  const a=JSON.parse(localStorage.getItem(recentKey)||'[]')
+  return a.filter(x=>Array.isArray(x)&&['fr','vi'].includes(x[0])&&typeof x[1]==='string'&&x[1].length<=100).slice(0,10)
+ }catch{return []}
+}
+function renderRecent(){
+ const el=$('#lex-recent')
+ if(!el)return
+ const a=recentWords()
+ el.hidden=!a.length
+ el.innerHTML=!a.length?'':`<div class="spread"><h3>Đã tra gần đây</h3>${btn('clearRecent()','Xóa lịch sử','back')}</div><div class="flex wrapline">${a.map(([d,w])=>dictChips(d,[w])).join('')}</div>`
+}
+function rememberLookup(d,t){
+ const a=recentWords().filter(([lang,w])=>lang!==d||cleanWord(w)!==cleanWord(t))
+ try{localStorage.setItem(recentKey,JSON.stringify([[d,t],...a].slice(0,10)))}catch{}
+ renderRecent()
+}
+function clearRecent(){
+ try{localStorage.removeItem(recentKey)}catch{}
+ renderRecent()
+}
+function spellingHints(index,text){
+ const q=folded(text)
+ if(q.length<3||q.length>28)return []
+ const found=[]
+ for(const {key,word} of index.rows){
+  if(Math.abs(key.length-q.length)>1)continue
+  let i=0
+  while(i<q.length&&q[i]===key[i])i++
+  const match=key.length===q.length?q.slice(i+1)===key.slice(i+1)||q[i]===key[i+1]&&q[i+1]===key[i]&&q.slice(i+2)===key.slice(i+2):
+    q.slice(i+Number(q.length>key.length))===key.slice(i+Number(q.length<key.length))
+  if(match)found.push(word)
+  if(found.length>=6)break
+ }
+ return found
+}
+let popRequest=0
+async function quickDefinition(d,text){
+ flush()
+ const token=++popRequest
+ dialog.innerHTML=`<div class="spread"><h3>Tra nhanh</h3>${btn('dialog.close()',icon('x'),'round','Đóng')}</div><div id="pop-dict">Đang tra…</div>`
+ dialog.showModal();icons()
+ await Promise.allSettled([loadLexicon(d),loadLexicon('verbs')])
+ if(!dialog.open||!$('#pop-dict')||token!==popRequest)return
+ if(!lexIndexes[d]||lexIndexes[d].partial)lexIndexes[d]={...makeIndex(d,lexData[d]||[]),partial:!lexData[d]}
+ const results=matchEntries(lexIndexes[d],d,text)
+ const el=results.find(w=>w.match||w.key===folded(text)||w.key===folded(withoutArticle(text)))
+ const popup=$('#pop-dict')
+ if(el){
+  rememberLookup(d,text)
+  const defs=el.top.length?el.top.slice(0,3):el.parts.flatMap(p=>p[3]).slice(0,2)
+  const sample=el.samples[0]||el.parts.find(p=>p[4]?.length)?.[4][0]
+  const verb=d==='fr'?el.match||verbSpec(el.word):vietnameseVerbs(el)[0]
+  popup.innerHTML=`<div class="flex"><h2>${esc(el.word)}</h2>${d==='fr'?btn("readFrench(this.previousElementSibling.textContent)",icon('volume-2'),'round','Nghe phát âm'):''}</div><p>${defs.map(esc).join(' · ')}</p>
+  ${verb?'<b>'+esc(verb.name)+' · '+tenseInfo[verb.tense||'P'][0]+'</b><p>'+conjugate(verb,verb.tense||'P',verb.gender).map(r=>esc(r.full)).join(' · ')+'</p>':''}
+  ${sample?'<div class="examples"><b>'+esc(sample[0])+'</b><span>'+esc(sample[1])+'</span></div>':''}`
+ }else popup.textContent='Chưa tìm thấy mục từ khớp.'
+ popup.insertAdjacentHTML('beforeend',link(dictPath(d,text),'Mở từ điển '+icon('arrow-right',15),'back'))
+ icons()
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a.quick-lookup')
+ if(!a||section!=='study'||e.ctrlKey||e.metaKey||e.shiftKey)return
+ e.preventDefault()
+ quickDefinition(a.getAttribute('href').split('/')[1],a.textContent)
+})
+const popButton=document.createElement('button')
+popButton.className='primary selection-lookup'
+popButton.textContent='Tra nhanh'
+popButton.hidden=true
+document.body.appendChild(popButton)
+popButton.onpointerdown=e=>e.preventDefault()
+popButton.onclick=()=>{popButton.hidden=true;quickDefinition('fr',popButton.dataset.text)}
+document.addEventListener('selectionchange',()=>{
+ const selection=getSelection()
+ popButton.hidden=true
+ if(section!=='study'||dialog.open||!selection.rangeCount||selection.isCollapsed)return
+ const text=selection.toString().trim().replace(/^[“«"]+|[”»",.!?]+$/g,'')
+ if(!text||text.length>65||!$('#pane')?.contains(selection.anchorNode)||!selection.anchorNode.parentElement?.closest('[lang=fr],.concept,.tip,.fr'))return
+ const rect=selection.getRangeAt(0).getBoundingClientRect()
+ popButton.style.left=Math.min(innerWidth-118,Math.max(8,rect.left))+'px'
+ popButton.style.top=(rect.top>=55?rect.top-50:rect.bottom+6)+'px'
+ popButton.dataset.text=text;popButton.hidden=false
+})
+window.addEventListener('scroll',()=>popButton.hidden=true,{passive:true})
+window.addEventListener('hashchange',()=>popButton.hidden=true)

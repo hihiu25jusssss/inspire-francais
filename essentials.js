@@ -105,6 +105,24 @@ s’appeler|tên là
 apprendre|học|J’apprends le français.|Tôi đang học tiếng Pháp.
 étudier|học tập
 travailler|làm việc|Il travaille à la maison.|Anh ấy làm việc ở nhà.
+suivre|đi theo
+falloir|cần phải
+pleuvoir|mưa
+finir|kết thúc
+réussir|thành công
+choisir|chọn
+se laver|tự rửa
+se souvenir|nhớ
+se réveiller|thức dậy
+se coucher|đi ngủ
+s’habiller|mặc quần áo
+s’asseoir|ngồi xuống
+se promener|đi dạo
+s’enfuir|bỏ chạy
+s’amuser|vui chơi
+se reposer|nghỉ ngơi
+se sentir|cảm thấy
+se dépêcher|vội vàng
 manger|ăn|On mange ensemble à midi ?|Trưa nay mình ăn cùng nhau nhé?
 boire|uống
 dormir|ngủ
@@ -207,31 +225,6 @@ const genders={
  m:'château ami père enfant homme garçon nom chat chien poisson riz pain lait café thé restaurant livre cahier stylo étudiant professeur exercice dictionnaire mot travail ordinateur téléphone vélo train hôtel argent jour temps amour bonheur soleil voyage français vietnamien anglais',
  f:'amie famille mère femme fille pomme eau maison école classe leçon voiture gare ville rue heure fleur lune mer pluie musique'
 }
-const forms={}
-for(const row of `être suis es est sommes êtes sont étais était étaient été serai sera serais serait
-avoir ai as a avons avez ont avais avait avaient eu aurai aura
-faire fais fait faisons faites font
-aller vais vas va allons allez vont allé allée
-venir viens vient venons venez viennent venu
-vouloir veux veut voulons voulez veulent voudrais voudriez
-pouvoir peux peut pouvons pouvez peuvent pourrais pourrait
-devoir dois doit devons devez doivent
-savoir sais sait savons savez savent
-prendre prends prend prenons prenez prennent pris
-comprendre comprends comprend comprenons comprenez comprennent compris
-apprendre apprends apprend apprenons apprenez apprennent appris
-lire lis lit lisons lisez lisent lu
-écrire écris écrit écrivons écrivez écrivent
-boire bois boit buvons buvez boivent bu
-voir vois voit voyons voyez voient vu
-dire dis dit disons dites disent
-partir pars part partons partez partent parti
-dormir dors dort dormons dormez dorment dormi
-s’appeler appelle appelles appelons appelez appellent appelé`.split('\n')){
- const [verb,...variants]=row.split(' ')
- for(const variant of variants)forms[variant]=verb
-}
-
 const phonetics={
  'école':'e.kɔl','manger':'mɑ̃.ʒe','maison':'mɛ.zɔ̃','travail':'tʁa.vaj','travailler':'tʁa.va.je','français':'fʁɑ̃.sɛ','apprendre':'a.pʁɑ̃dʁ','étudier':'e.ty.dje','fleur':'flœʁ','ami':'a.mi','amie':'a.mi','amour':'a.muʁ','aimer':'ɛ.me','café':'ka.fe','pomme':'pɔm','livre':'livʁ','chien':'ʃjɛ̃','chat':'ʃa','château':'ʃɑ.to','soleil':'sɔ.lɛj','bonheur':'bɔ.nœʁ','merci':'mɛʁ.si','aller':'a.le','faire':'fɛʁ','fille':'fij','heure':'œʁ','famille':'fa.mij','jour':'ʒuʁ','bonjour':'bɔ̃.ʒuʁ','parler':'paʁ.le','eau':'o','où':'u','je':'ʒə','nous':'nu','vous':'vu'
 }
